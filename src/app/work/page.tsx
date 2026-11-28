@@ -9,6 +9,8 @@ const projects = [
     number: "01",
     category: "Mobile · Healthcare",
     title: "AuraCare",
+    repository: "https://github.com/nimsnavodya/AuraCare-App",
+    repositoryLabel: "View AuraCare project fork",
     description: "A healthcare mobile application focused on helping people manage health-related information and access healthcare features.",
     contribution: "Collaborative project. Specific feature ownership is not listed here.",
     stack: ["Flutter", "Dart"],
@@ -21,6 +23,8 @@ const projects = [
     number: "02",
     category: "Web · Data & analytics",
     title: "Coconut Farm Management Platform",
+    repository: "https://github.com/nimsnavodya/coconut-farm-application",
+    repositoryLabel: "View project fork",
     description: "A platform designed to support farm operations with QR-based tree tracking, field updates, role-based access, image uploads, and real-time analytics.",
     contribution: "Built collaboratively with a teammate; worked on data management, image uploads, and analytics.",
     stack: ["Next.js", "Tailwind CSS", "MongoDB", "Cloudinary", "Docker"],
@@ -74,6 +78,9 @@ export default function WorkPage() {
               <div className="tech-tags" aria-label="Technologies">
                 {project.stack.length ? project.stack.map((tech) => <span key={tech}>{tech}</span>) : <span>Technology details not listed</span>}
               </div>
+              {"repository" in project && project.repository ? (
+                <p className="project-repository"><a className="text-link" href={project.repository} target="_blank" rel="noreferrer">{project.repositoryLabel} <span aria-hidden="true">↗</span></a></p>
+              ) : null}
             </div>
           </Reveal>
         ))}
