@@ -19,7 +19,6 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="header-inner">
         <Link className="wordmark" href="/" onClick={() => setOpen(false)} aria-label="Nimsara Weerasinghe — home">
-          <span className="wordmark-mark">NW</span>
           <span>Nimsara Weerasinghe</span>
         </Link>
         <button
