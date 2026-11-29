@@ -22,13 +22,16 @@ export function SiteHeader() {
           <span>Nimsara Weerasinghe</span>
         </Link>
         <button
-          className="menu-toggle"
+          className={`menu-toggle${open ? " is-open" : ""}`}
           type="button"
+          aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
           aria-controls="primary-navigation"
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? "Close" : "Menu"}
+          <span />
+          <span />
+          <span />
         </button>
         <nav id="primary-navigation" className={`main-nav${open ? " is-open" : ""}`} aria-label="Main navigation">
           {links.map(({ href, label }) => {
