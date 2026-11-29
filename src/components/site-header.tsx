@@ -21,6 +21,7 @@ export function SiteHeader() {
         <Link className="wordmark" href="/" onClick={() => setOpen(false)} aria-label="Nimsara Weerasinghe — home">
           <span>Nimsara Weerasinghe</span>
         </Link>
+        <Link className="project-button" href="/work">Project</Link>
         <button
           className={`menu-toggle${open ? " is-open" : ""}`}
           type="button"
