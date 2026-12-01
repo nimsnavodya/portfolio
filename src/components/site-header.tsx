@@ -23,12 +23,12 @@ export function SiteHeader() {
       const currentScrollY = window.scrollY;
       const scrollDifference = currentScrollY - lastScrollY;
 
-      if (currentScrollY < 40) {
+      if (currentScrollY <= 0) {
         setControlsHidden(false);
-      } else if (scrollDifference > 4) {
+      } else if (scrollDifference > 1) {
         setControlsHidden(true);
         setOpen(false);
-      } else if (scrollDifference < -4) {
+      } else if (scrollDifference < -1) {
         setControlsHidden(false);
       }
 
