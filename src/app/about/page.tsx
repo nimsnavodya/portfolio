@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
+import { ScrollSplitHeading } from "@/components/scroll-split-heading";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -15,13 +16,13 @@ export default function AboutPage() {
     <div className="page-shell inner-page about-page">
       <Reveal className="page-intro">
         <p className="eyebrow">A little context</p>
-        <h1>Learning by<br /><span>building things.</span></h1>
+        <ScrollSplitHeading as="h1" segments={[{ text: "Learning by" }, { text: "building things.", accent: true, breakBefore: true }]} />
         <p>I’m a Computing and Information Systems undergraduate at Sabaragamuwa University of Sri Lanka. Through collaborative and personal projects, I’ve explored mobile and web development, data management, and analytics.</p>
       </Reveal>
       <section className="about-columns">
         <Reveal className="about-story">
           <p className="eyebrow">My direction</p>
-          <h2>Curious about how useful software comes together.</h2>
+          <ScrollSplitHeading as="h2" segments={[{ text: "Curious about how useful software comes together." }]} />
           <p>I’m interested in building useful software and continuing to develop in data engineering, Flutter development, and software engineering.</p>
           <div className="education-card"><span className="detail-label">Education</span><strong>B.Sc. in Computing and Information Systems</strong><span>Sabaragamuwa University of Sri Lanka · 2024—present</span></div>
         </Reveal>
@@ -37,7 +38,7 @@ export default function AboutPage() {
         </Reveal>
       </section>
       <section className="experience-section">
-        <Reveal className="section-heading"><div><p className="eyebrow">Beyond the projects</p><h2>Community & learning</h2></div></Reveal>
+        <Reveal className="section-heading"><div><p className="eyebrow">Beyond the projects</p><ScrollSplitHeading as="h2" segments={[{ text: "Community & learning" }]} /></div></Reveal>
         <div className="timeline">
           <Reveal className="timeline-item"><span className="timeline-date">2026</span><div><h3>IEEE Student Branch, SUSL</h3><p>Active member</p></div><span className="timeline-mark">↗</span></Reveal>
           <Reveal className="timeline-item"><span className="timeline-date">2026</span><div><h3>Aurelia 2.0 · IEEE WIE Affinity Group</h3><p>Technical team member · Certificate of Appreciation</p></div><span className="timeline-mark">↗</span></Reveal>

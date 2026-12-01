@@ -42,7 +42,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link className="wordmark" href="/" onClick={() => setOpen(false)} aria-label="Nimsara Weerasinghe — home">
+        <Link className={`wordmark${controlsHidden ? " is-scrolled" : ""}`} href="/" onClick={() => setOpen(false)} aria-label="Nimsara Weerasinghe — home">
           <span>Nimsara Weerasinghe</span>
         </Link>
         <Link className={`project-button${controlsHidden ? " is-hidden" : ""}`} href="/work">Project</Link>

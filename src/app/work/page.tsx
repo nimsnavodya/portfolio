@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
+import { ScrollSplitHeading } from "@/components/scroll-split-heading";
 
 export const metadata: Metadata = { title: "Work" };
 
@@ -51,7 +52,7 @@ export default function WorkPage() {
     <div className="page-shell inner-page">
       <Reveal className="page-intro">
         <p className="eyebrow">Selected projects · 01—03</p>
-        <h1>Work in<br /><span>the making.</span></h1>
+        <ScrollSplitHeading as="h1" segments={[{ text: "Work in" }, { text: "the making.", accent: true, breakBefore: true }]} />
         <p>A mix of collaborative builds and personal exploration across mobile, web, and data-focused products.</p>
       </Reveal>
       <div className="work-filter" aria-label="Project areas">
@@ -71,7 +72,7 @@ export default function WorkPage() {
             </div>
             <div className="project-details">
               <p className="eyebrow">{project.number} <span className="eyebrow-divider">/</span> {project.category}</p>
-              <h2>{project.title}</h2>
+              <ScrollSplitHeading as="h2" segments={[{ text: project.title }]} />
               <p className="project-description">{project.description}</p>
               <div className="detail-block"><span className="detail-label">My involvement</span><p>{project.contribution}</p></div>
               <div className="detail-block"><span className="detail-label">Project areas</span><p>{project.scope.join(" · ")}</p><small>{project.scopeNote}</small></div>

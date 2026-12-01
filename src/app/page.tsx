@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
+import { ScrollSplitHeading } from "@/components/scroll-split-heading";
 
 const selected = [
   { number: "01", title: "AuraCare", type: "Flutter · Healthcare", href: "/work#auracare", tone: "lavender" },
@@ -13,7 +14,14 @@ export default function HomePage() {
       <section className="hero page-shell">
         <Reveal className="hero-copy">
           <p className="eyebrow"><span className="status-dot" /> CIS undergraduate · SUSL</p>
-          <h1>Thoughtful software,<br /><span>made with purpose.</span></h1>
+          <ScrollSplitHeading
+            as="h1"
+            className="hero-title"
+            segments={[
+              { text: "Thoughtful software," },
+              { text: "made with purpose.", accent: true, breakBefore: true },
+            ]}
+          />
           <p className="hero-intro">
             I’m Nimsara, a Computing and Information Systems undergraduate exploring mobile and web development, data management, and analytics.
           </p>
@@ -35,7 +43,7 @@ export default function HomePage() {
 
       <section className="selected-section section-shell">
         <Reveal className="section-heading">
-          <div><p className="eyebrow">A few things I’ve been making</p><h2>Selected work</h2></div>
+          <div><p className="eyebrow">A few things I’ve been making</p><ScrollSplitHeading as="h2" segments={[{ text: "Selected work" }]} /></div>
           <Link className="text-link" href="/work">All projects <span aria-hidden="true">→</span></Link>
         </Reveal>
         <div className="project-list compact-list">
