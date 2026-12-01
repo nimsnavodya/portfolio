@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const links = [
   { href: "/", label: "Home" },
@@ -14,6 +14,30 @@ const links = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [controlsHidden, setControlsHidden] = useState(false);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDifference = currentScrollY - lastScrollY;
+
+      if (currentScrollY < 40) {
+        setControlsHidden(false);
+      } else if (scrollDifference > 4) {
+        setControlsHidden(true);
+        setOpen(false);
+      } else if (scrollDifference < -4) {
+        setControlsHidden(false);
+      }
+
+      lastScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <header className="site-header">
@@ -21,9 +45,9 @@ export function SiteHeader() {
         <Link className="wordmark" href="/" onClick={() => setOpen(false)} aria-label="Nimsara Weerasinghe — home">
           <span>Nimsara Weerasinghe</span>
         </Link>
-        <Link className="project-button" href="/work">Project</Link>
+        <Link className={`project-button${controlsHidden ? " is-hidden" : ""}`} href="/work">Project</Link>
         <button
-          className={`menu-toggle${open ? " is-open" : ""}`}
+          className={`menu-toggle${open ? " is-open" : ""}${controlsHidden ? " is-hidden" : ""}`}
           type="button"
           aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
