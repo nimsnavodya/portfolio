@@ -12,6 +12,7 @@ const links = [
 ];
 
 const TOP_ICON_THRESHOLD = 200;
+const SCROLL_DIRECTION_THRESHOLD = 6;
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -21,6 +22,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
+    let pendingScrollDelta = 0;
     const initiallyAtTop = lastScrollY <= 2;
     setControlsHidden(!initiallyAtTop);
     setMenuAsLabel(!initiallyAtTop);
@@ -33,24 +35,36 @@ export function SiteHeader() {
       const isAtTop = currentScrollY <= 2;
 
       if (isAtTop) {
+        pendingScrollDelta = 0;
         if (switchTimer !== undefined) window.clearTimeout(switchTimer);
         switchTimer = undefined;
         controlsAreHidden = false;
         setControlsHidden(false);
         setMenuAsLabel(false);
-      } else if (scrollDifference > 0) {
-        setControlsHidden(true);
-        setOpen(false);
-        if (!controlsAreHidden) {
-          controlsAreHidden = true;
-          switchTimer = window.setTimeout(() => setMenuAsLabel(true), 500);
+      } else {
+        pendingScrollDelta += scrollDifference;
+        if (Math.abs(pendingScrollDelta) < SCROLL_DIRECTION_THRESHOLD) {
+          lastScrollY = currentScrollY;
+          return;
         }
-      } else if (scrollDifference < 0) {
-        if (switchTimer !== undefined) window.clearTimeout(switchTimer);
-        switchTimer = undefined;
-        controlsAreHidden = false;
-        setMenuAsLabel(currentScrollY > TOP_ICON_THRESHOLD);
-        setControlsHidden(false);
+
+        const scrollingDown = pendingScrollDelta > 0;
+        pendingScrollDelta = 0;
+
+        if (scrollingDown) {
+          setControlsHidden(true);
+          setOpen(false);
+          if (!controlsAreHidden) {
+            controlsAreHidden = true;
+            switchTimer = window.setTimeout(() => setMenuAsLabel(true), 500);
+          }
+        } else {
+          if (switchTimer !== undefined) window.clearTimeout(switchTimer);
+          switchTimer = undefined;
+          controlsAreHidden = false;
+          setMenuAsLabel(currentScrollY > TOP_ICON_THRESHOLD);
+          setControlsHidden(false);
+        }
       }
 
       lastScrollY = currentScrollY;
