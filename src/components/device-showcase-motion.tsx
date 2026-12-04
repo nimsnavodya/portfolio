@@ -3,7 +3,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const SCROLL_DISTANCE = 700;
+const SCROLL_DISTANCE = 1000;
+const SMOOTHING = 0.14;
 
 export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -18,6 +19,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     let visible = false;
     let frame = 0;
     let targetProgress = 0;
+    let currentProgress = 0;
     let laptopTravel = 0;
     let phoneTravel = 0;
 
@@ -32,9 +34,13 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     };
 
     const render = () => {
-      laptop.style.setProperty("--scroll-x", `${(-laptopTravel * targetProgress).toFixed(1)}px`);
-      phone.style.setProperty("--scroll-x", `${(phoneTravel * targetProgress).toFixed(1)}px`);
+      currentProgress += (targetProgress - currentProgress) * SMOOTHING;
+      if (Math.abs(targetProgress - currentProgress) < 0.001) currentProgress = targetProgress;
+
+      laptop.style.setProperty("--scroll-x", `${(-laptopTravel * currentProgress).toFixed(1)}px`);
+      phone.style.setProperty("--scroll-x", `${(phoneTravel * currentProgress).toFixed(1)}px`);
       frame = 0;
+      if (visible && currentProgress !== targetProgress) frame = window.requestAnimationFrame(render);
     };
 
     const update = () => {
@@ -47,6 +53,10 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) update();
+      else if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
     });
     observer.observe(stage);
     window.addEventListener("scroll", update, { passive: true });
