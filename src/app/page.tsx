@@ -1,8 +1,10 @@
+import { DeviceShowcaseMotion } from "@/components/device-showcase-motion";
+
 export default function HomePage() {
   return (
     <>
       <section className="device-hero" aria-label="Portfolio devices">
-        <div className="device-stage">
+        <DeviceShowcaseMotion>
           <figure className="laptop-device" role="img" aria-label="Laptop displaying a portfolio website">
             <div className="laptop-bezel">
               <div className="laptop-camera" />
@@ -40,7 +42,7 @@ export default function HomePage() {
               <div className="phone-home-indicator" />
             </div>
           </figure>
-        </div>
+        </DeviceShowcaseMotion>
       </section>
       <div className="scroll-test-space" aria-hidden="true" />
     </>
