@@ -8,7 +8,7 @@ export default function HomePage() {
         <section className="device-hero" aria-label="Portfolio devices">
           <DeviceShowcaseMotion>
           <figure className="laptop-device" role="img" aria-label="Laptop displaying a portfolio website">
-            <Image src="/images/laptop-device.png" alt="" width={1568} height={1003} priority />
+            <Image src="/images/laptop-device.png" alt="" width={1536} height={1024} priority />
           </figure>
 
           <figure className="phone-device" role="img" aria-label="Smartphone displaying a mobile portfolio screen">
