@@ -69,7 +69,7 @@ button { font: inherit; }
 .header-inner, .footer-inner { width: min(1600px, calc(100% - 48px)); margin: auto; display: flex; align-items: center; justify-content: space-between; }
 .header-inner { position: relative; min-height: 78px; display: flex; justify-content: center; }
 .wordmark { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
-.wordmark { display: inline-flex; align-items: center; gap: 11px; font-family: "Poppins", var(--sans); font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.wordmark { display: inline-flex; align-items: center; gap: 11px; font-family: "Poppins", var(--sans); font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .wordmark > span { display: inline-block; transition: transform .5s ease; }
 .wordmark.is-scrolled > span { transform: scale(.94); }
 .wordmark-mark { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--ink); border-radius: 50%; font: 10px var(--mono); letter-spacing: -.08em; }
@@ -180,7 +180,7 @@ h1, h2, h3, p { margin-top: 0; }
 }
 
 @media (max-width: 420px) {
-  .wordmark { font-size: 13px; }.hero-actions { align-items: flex-start; flex-direction: column; gap: 20px; }.section-heading { align-items: flex-start; gap: 20px; }.section-heading h2 { font-size: 26px; }.section-heading > .text-link { white-space: nowrap; }.work-filter { gap: 6px; }.work-filter span { padding: 7px 9px; font-size: 9px; }.detail-block { grid-template-columns: 92px 1fr; }.timeline-item { grid-template-columns: 1fr 20px; }.timeline-date { grid-column: 1; }.timeline-item > div { grid-column: 1; }.timeline-mark { grid-column: 2; grid-row: 1 / span 2; }
+  .wordmark { font-size: 14px; }.hero-actions { align-items: flex-start; flex-direction: column; gap: 20px; }.section-heading { align-items: flex-start; gap: 20px; }.section-heading h2 { font-size: 26px; }.section-heading > .text-link { white-space: nowrap; }.work-filter { gap: 6px; }.work-filter span { padding: 7px 9px; font-size: 9px; }.detail-block { grid-template-columns: 92px 1fr; }.timeline-item { grid-template-columns: 1fr 20px; }.timeline-date { grid-column: 1; }.timeline-item > div { grid-column: 1; }.timeline-mark { grid-column: 2; grid-row: 1 / span 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
