@@ -10,9 +10,8 @@ export default function ContactPage() {
       <Reveal className="contact-card">
         <p className="eyebrow">Contact</p>
         <ScrollSplitHeading as="h1" segments={[{ text: "Let’s start" }, { text: "a conversation.", accent: true, breakBefore: true }]} />
-        <p>Thanks for taking a look at my work. You can find me on LinkedIn or explore my code on GitHub.</p>
+        <p>Thanks for taking a look at my work. You can explore my code on GitHub.</p>
         <div className="contact-links">
-          <a className="text-link" href="https://www.linkedin.com/in/nimsnavodya/" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
           <a className="text-link" href="https://github.com/nimsnavodya" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </div>
         <section className="resume-block" aria-labelledby="resume-heading">
