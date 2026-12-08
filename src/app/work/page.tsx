@@ -60,7 +60,7 @@ export default function WorkPage() {
       </div>
       <div className="work-projects">
         {projects.map((project, index) => (
-          <Reveal key={project.id} className="work-project" delay={index * 0.04}>
+          <Reveal key={project.id} id={project.id} className="work-project" delay={index * 0.04}>
             <div className={`project-visual ${project.tone}`} aria-hidden="true">
               <span className="visual-index">PROJECT / {project.number}</span>
               <div className="visual-motif">

@@ -6,6 +6,7 @@ type RevealProps = MotionProps & {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  id?: string;
 };
 
 export function Reveal({ children, className, delay = 0, ...props }: RevealProps) {
