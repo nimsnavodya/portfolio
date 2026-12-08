@@ -29,7 +29,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       const laptopBounds = laptop.getBoundingClientRect();
       const phoneBounds = phone.getBoundingClientRect();
       laptopTravel = Math.max(0, laptopBounds.left + laptopBounds.width / 2 + Math.min(48, window.innerWidth * 0.035)) + 110;
-      phoneTravel = Math.max(0, window.innerWidth - 39 - phoneBounds.right);
+      phoneTravel = Math.max(0, window.innerWidth - 34 - phoneBounds.right);
       update();
     };
 
