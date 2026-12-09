@@ -240,6 +240,20 @@ h1, h2, h3, p { margin-top: 0; }
 .home-note { padding-bottom: 105px; }
 .note-card { position: relative; padding: 42px 48px; background: #eeede7; }
 .note-statement { max-width: 700px; margin: 0 0 22px; font-size: clamp(27px, 4vw, 45px); letter-spacing: -.06em; line-height: 1.18; }.note-statement em { color: var(--accent); font-family: var(--serif); font-weight: 500; }
+.home-about-screen { min-height: 100svh; display: grid; align-items: center; padding: clamp(82px, 11vh, 128px) 0; background: #edf0f4; }
+.home-about-inner { width: min(1320px, calc(100% - 64px)); margin-inline: auto; }
+.home-about-intro { max-width: 990px; margin: 0 auto; text-align: center; }
+.home-about-intro .eyebrow { margin-bottom: 22px; }
+.home-about-title { max-width: 950px; margin: 0 auto; font-size: clamp(52px, 7.4vw, 112px); font-weight: 500; letter-spacing: -.075em; line-height: .94; }
+.home-about-title em { color: var(--accent); font-family: var(--serif); font-weight: 500; }
+.home-about-copy { max-width: 700px; margin: 30px auto 0; color: #626872; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.8; }
+.home-about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(48px, 8vh, 88px); border-top: 1px solid #cbd0d5; }
+.home-about-card { min-height: 158px; padding: 22px clamp(18px, 2.4vw, 38px) 0; border-right: 1px solid #cbd0d5; }
+.home-about-card:first-child { padding-left: 0; }
+.home-about-card:last-child { padding-right: 0; border-right: 0; }
+.home-about-index { color: #737b84; font: 10px var(--mono); letter-spacing: .08em; }
+.home-about-card h2 { margin: 18px 0 8px; font-size: clamp(20px, 2vw, 28px); font-weight: 500; letter-spacing: -.045em; }
+.home-about-card p { max-width: 340px; margin: 0; color: #656b72; font-size: 13px; line-height: 1.7; }
 .inner-page { padding-top: 86px; padding-bottom: 112px; }
 .page-intro { max-width: 690px; margin-bottom: 60px; }
 .page-intro .eyebrow { margin-bottom: 20px; }.page-intro h1 { font-size: clamp(54px, 7vw, 82px); }.page-intro > p:last-child { max-width: 560px; margin: 25px 0 0; color: #65675f; font-size: 15px; line-height: 1.85; }
@@ -278,6 +292,7 @@ h1, h2, h3, p { margin-top: 0; }
   .header-inner { min-height: 68px; }.menu-toggle { width: 32px; height: 32px; }.menu-toggle.is-scrolled { width: 76px; height: 40px; padding-inline: 14px; }.menu-toggle-label { font-size: 11px; }.project-button { min-width: 76px; height: 40px; padding-inline: 14px; font-size: 11px; }.main-nav { padding: 2px 12px; }.nav-link { padding: 8px 0; border-bottom: 1px solid #e8e7e0; }.nav-link:last-child { border-bottom: 0; }.nav-link::after { display: none; }
   .hero { min-height: unset; grid-template-columns: 1fr; gap: 10px; padding-block: 75px 35px; }.hero h1 { font-size: clamp(52px, 12vw, 76px); }.hero-intro { max-width: 520px; font-size: 14px; }.hero-art { height: 300px; }.art-orbit { width: 245px; height: 245px; }.orbit-two { width: 225px; height: 225px; }.art-sun { width: 140px; height: 140px; }.label-top { top: 28px; right: 7%; }.label-bottom { bottom: 20px; left: 8%; }
   .selected-section { padding-block: 40px 70px; }.project-row { min-height: 94px; grid-template-columns: 24px 58px 1fr 24px; gap: 12px; }.project-swatch { width: 52px; height: 52px; }.project-row-copy strong { font-size: 13px; }.project-row-copy small { font-size: 10px; }.home-note { padding-bottom: 70px; }.note-card { padding: 30px 25px; }
+  .home-about-screen { min-height: calc(100svh - 68px); padding: 80px 0 60px; }.home-about-inner { width: min(100% - 40px, 620px); }.home-about-intro { text-align: left; }.home-about-title { font-size: clamp(48px, 11vw, 76px); }.home-about-copy { margin: 22px 0 0; }.home-about-grid { grid-template-columns: 1fr; margin-top: 38px; }.home-about-card, .home-about-card:first-child, .home-about-card:last-child { min-height: 0; padding: 18px 0 20px; border-right: 0; border-bottom: 1px solid #cbd0d5; }.home-about-card h2 { margin: 10px 0 5px; }
   .inner-page { padding-top: 65px; padding-bottom: 78px; }.page-intro { margin-bottom: 42px; }.page-intro h1 { font-size: clamp(53px, 12vw, 76px); }.work-project { grid-template-columns: 1fr; gap: 25px; padding-block: 34px; }.project-visual { aspect-ratio: 1.4; }.project-details h2 { font-size: 31px; }.about-columns { grid-template-columns: 1fr; gap: 35px; }.about-story h2 { font-size: 30px; }.experience-section { margin-top: 72px; }.timeline-item { grid-template-columns: 72px 1fr 20px; gap: 12px; }.contact-page { min-height: 65vh; }.contact-card { min-height: 370px; padding: 35px 26px; }.contact-card h1 { font-size: clamp(51px, 11vw, 70px); }.contact-ornament { right: -24px; bottom: -20px; font-size: 210px; }
 }
 
