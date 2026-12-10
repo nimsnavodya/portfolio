@@ -3,7 +3,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const SCROLL_DISTANCE = 1000;
 const SMOOTHING = 0.14;
 
 export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
@@ -14,12 +13,25 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     const track = stage?.closest<HTMLElement>(".device-scroll-track");
     const laptop = stage?.querySelector<HTMLElement>(".laptop-device");
     const phone = stage?.querySelector<HTMLElement>(".phone-device");
-    if (!stage || !track || !laptop || !phone || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const about = track?.querySelector<HTMLElement>(".home-about-screen");
+    const aboutIntro = about?.querySelector<HTMLElement>(".home-about-intro");
+    if (!stage || !track || !laptop || !phone) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      about?.style.setProperty("--transition-text-color", "var(--ink)");
+      about?.style.setProperty("--transition-y", "0px");
+      return;
+    }
+
+    about?.style.setProperty("--transition-text-color", "color-mix(in srgb, var(--paper) 100%, var(--ink))");
+    about?.style.setProperty("--transition-y", "24px");
 
     let visible = false;
     let frame = 0;
     let targetProgress = 0;
     let currentProgress = 0;
+    let targetAboutReveal = 0;
+    let currentAboutReveal = 0;
     let laptopTravel = 0;
     let phoneTravel = 0;
 
@@ -36,17 +48,33 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     const render = () => {
       currentProgress += (targetProgress - currentProgress) * SMOOTHING;
       if (Math.abs(targetProgress - currentProgress) < 0.001) currentProgress = targetProgress;
+      currentAboutReveal += (targetAboutReveal - currentAboutReveal) * SMOOTHING;
+      if (Math.abs(targetAboutReveal - currentAboutReveal) < 0.001) currentAboutReveal = targetAboutReveal;
 
       laptop.style.setProperty("--scroll-x", `${(-laptopTravel * currentProgress).toFixed(1)}px`);
       phone.style.setProperty("--scroll-x", `${(phoneTravel * currentProgress).toFixed(1)}px`);
+      about?.style.setProperty(
+        "--transition-text-color",
+        `color-mix(in srgb, var(--paper) ${((1 - currentAboutReveal) * 100).toFixed(1)}%, var(--ink))`,
+      );
+      about?.style.setProperty("--transition-y", `${((1 - currentAboutReveal) * 24).toFixed(1)}px`);
       frame = 0;
-      if (visible && currentProgress !== targetProgress) frame = window.requestAnimationFrame(render);
+      if (visible && (currentProgress !== targetProgress || currentAboutReveal !== targetAboutReveal)) {
+        frame = window.requestAnimationFrame(render);
+      }
     };
 
     const update = () => {
       if (!visible) return;
-      const trackTop = track.getBoundingClientRect().top + window.scrollY;
-      targetProgress = clamp((window.scrollY - trackTop) / SCROLL_DISTANCE);
+      const introBounds = aboutIntro?.getBoundingClientRect();
+      const introCenter = introBounds
+        ? introBounds.top + introBounds.height / 2
+        : (about?.getBoundingClientRect().top ?? window.innerHeight) + window.innerHeight / 2;
+      const scrollEnd = Math.max(1, window.scrollY + introCenter - window.innerHeight / 2);
+      targetProgress = clamp(window.scrollY / scrollEnd);
+      targetAboutReveal = about
+        ? clamp((window.innerHeight - about.getBoundingClientRect().top) / (window.innerHeight * 0.2))
+        : 1;
       if (!frame) frame = window.requestAnimationFrame(render);
     };
 
