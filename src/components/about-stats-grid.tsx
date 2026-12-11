@@ -1,0 +1,248 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+type StatItem =
+  | {
+      id: string;
+      kind: "ordinal";
+      target: number;
+      finalText: string;
+      description: string;
+    }
+  | {
+      id: string;
+      kind: "padded";
+      target: number;
+      finalText: string;
+      description: string;
+    }
+  | {
+      id: string;
+      kind: "scramble";
+      finalText: string;
+      description: string;
+    };
+
+const STAT_ITEMS: StatItem[] = [
+  {
+    id: "year",
+    kind: "ordinal",
+    target: 3,
+    finalText: "3rd",
+    description: "year CIS undergraduate at SUSL",
+  },
+  {
+    id: "projects",
+    kind: "padded",
+    target: 4,
+    finalText: "04",
+    description: "Projects",
+  },
+  {
+    id: "focus",
+    kind: "padded",
+    target: 3,
+    finalText: "03",
+    description: "Focus areas: Data · Mobile · Fullstack",
+  },
+  {
+    id: "data",
+    kind: "scramble",
+    finalText: "DATA",
+    description: "Data Analytics & engineering",
+  },
+  {
+    id: "mobile",
+    kind: "scramble",
+    finalText: "MOBILE",
+    description: "Flutter",
+  },
+  {
+    id: "fullstack",
+    kind: "scramble",
+    finalText: "FULLSTACK",
+    description: "Web applications",
+  },
+];
+
+const ANIMATION_DURATION_MS = 1000;
+const SCRAMBLE_INTERVAL_MS = 40;
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+function formatOrdinal(value: number): string {
+  if (value === 1) return "1st";
+  if (value === 2) return "2nd";
+  if (value === 3) return "3rd";
+  return `${value}th`;
+}
+
+function randomUppercaseWord(length: number): string {
+  let out = "";
+  for (let i = 0; i < length; i++) {
+    out += LETTERS[Math.floor(Math.random() * LETTERS.length)];
+  }
+  return out;
+}
+
+function initialResetText(item: StatItem): string {
+  if (item.kind === "ordinal") return "0th";
+  if (item.kind === "padded") return "00";
+  return randomUppercaseWord(item.finalText.length);
+}
+
+export function AboutStatsGrid() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const valueRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  useEffect(() => {
+    const gridEl = gridRef.current;
+    if (!gridEl) return;
+
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frameId = 0;
+    let isVisible = false;
+
+    const setFinalValues = () => {
+      STAT_ITEMS.forEach((item, index) => {
+        const el = valueRefs.current[index];
+        if (el) el.textContent = item.finalText;
+      });
+    };
+
+    const resetValues = () => {
+      STAT_ITEMS.forEach((item, index) => {
+        const el = valueRefs.current[index];
+        if (el) el.textContent = initialResetText(item);
+      });
+    };
+
+    const stopAnimation = () => {
+      if (frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+
+    const runAnimations = () => {
+      stopAnimation();
+      resetValues();
+
+      let startTime = 0;
+      let lastScrambleStep = -1;
+
+      const step = (now: number) => {
+        if (!startTime) startTime = now;
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / ANIMATION_DURATION_MS);
+
+        if (progress >= 1) {
+          setFinalValues();
+          frameId = 0;
+          return;
+        }
+
+        const scrambleStep = Math.floor(elapsed / SCRAMBLE_INTERVAL_MS);
+        const shouldScramble = scrambleStep !== lastScrambleStep;
+        if (shouldScramble) lastScrambleStep = scrambleStep;
+
+        STAT_ITEMS.forEach((item, index) => {
+          const el = valueRefs.current[index];
+          if (!el) return;
+
+          if (item.kind === "ordinal") {
+            const current = Math.min(item.target, Math.floor(progress * item.target));
+            el.textContent = formatOrdinal(current);
+          } else if (item.kind === "padded") {
+            const current = Math.min(item.target, Math.floor(progress * item.target));
+            el.textContent = String(current).padStart(2, "0");
+          } else if (shouldScramble) {
+            const resolvedCount = Math.floor(progress * item.finalText.length);
+            let output = "";
+            for (let i = 0; i < item.finalText.length; i++) {
+              output += i < resolvedCount
+                ? item.finalText[i]
+                : LETTERS[Math.floor(Math.random() * LETTERS.length)];
+            }
+            el.textContent = output;
+          }
+        });
+
+        frameId = window.requestAnimationFrame(step);
+      };
+
+      frameId = window.requestAnimationFrame(step);
+    };
+
+    if (reducedMotionQuery.matches) {
+      setFinalValues();
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const nowVisible = Boolean(entry?.isIntersecting);
+
+        if (reducedMotionQuery.matches) {
+          stopAnimation();
+          setFinalValues();
+          isVisible = nowVisible;
+          return;
+        }
+
+        if (nowVisible && !isVisible) {
+          isVisible = true;
+          runAnimations();
+        } else if (!nowVisible) {
+          isVisible = false;
+          stopAnimation();
+          resetValues();
+        }
+      },
+      { threshold: 0.05 },
+    );
+
+    observer.observe(gridEl);
+
+    const handleMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        stopAnimation();
+        setFinalValues();
+      } else if (isVisible) {
+        runAnimations();
+      } else {
+        resetValues();
+      }
+    };
+
+    reducedMotionQuery.addEventListener("change", handleMotionChange);
+
+    return () => {
+      observer.disconnect();
+      reducedMotionQuery.removeEventListener("change", handleMotionChange);
+      stopAnimation();
+    };
+  }, []);
+
+  return (
+    <div ref={gridRef} className="home-about-grid">
+      {STAT_ITEMS.map((item, index) => (
+        <div key={item.id} className="home-about-stat">
+          <h2
+            className={`home-about-value ${item.kind === "scramble" ? "is-word" : "is-number"}`}
+          >
+            <span className="sr-only">{item.finalText}</span>
+            <span
+              ref={(node) => {
+                valueRefs.current[index] = node;
+              }}
+              aria-hidden="true"
+            >
+              {item.finalText}
+            </span>
+          </h2>
+          <p className="home-about-label">{item.description}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
