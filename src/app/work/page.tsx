@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { ScrollSplitHeading } from "@/components/scroll-split-heading";
 
@@ -10,6 +11,7 @@ const projects = [
     number: "01",
     category: "Mobile · Healthcare",
     title: "AuraCare",
+    href: "/work/auracare",
     repository: "https://github.com/nimsnavodya/AuraCare-App",
     repositoryLabel: "View AuraCare project fork",
     description: "A healthcare mobile application focused on helping people manage health-related information and access healthcare features.",
@@ -59,8 +61,10 @@ export default function WorkPage() {
         <span className="filter-label">Areas</span><span>Mobile</span><span>Web</span><span>Data & analytics</span>
       </div>
       <div className="work-projects">
-        {projects.map((project, index) => (
-          <Reveal key={project.id} id={project.id} className="work-project" delay={index * 0.04}>
+        {projects.map((project, index) => {
+          const projectHref = "href" in project ? project.href : undefined;
+          const projectRepository = "repository" in project ? project.repository : undefined;
+          const visualCard = (
             <div className={`project-visual ${project.tone}`} aria-hidden="true">
               <span className="visual-index">PROJECT / {project.number}</span>
               <div className="visual-motif">
@@ -70,21 +74,46 @@ export default function WorkPage() {
               </div>
               <span className="visual-category">{project.category}</span>
             </div>
-            <div className="project-details">
-              <p className="eyebrow">{project.number} <span className="eyebrow-divider">/</span> {project.category}</p>
-              <ScrollSplitHeading as="h2" segments={[{ text: project.title }]} />
-              <p className="project-description">{project.description}</p>
-              <div className="detail-block"><span className="detail-label">My involvement</span><p>{project.contribution}</p></div>
-              <div className="detail-block"><span className="detail-label">Project areas</span><p>{project.scope.join(" · ")}</p><small>{project.scopeNote}</small></div>
-              <div className="tech-tags" aria-label="Technologies">
-                {project.stack.length ? project.stack.map((tech) => <span key={tech}>{tech}</span>) : <span>Technology details not listed</span>}
+          );
+
+          return (
+            <Reveal key={project.id} id={project.id} className="work-project" delay={index * 0.04}>
+              {projectHref ? (
+                <Link href={projectHref} className="project-visual-link" aria-label={`Open ${project.title} project page`}>
+                  {visualCard}
+                </Link>
+              ) : (
+                visualCard
+              )}
+              <div className="project-details">
+                <p className="eyebrow">{project.number} <span className="eyebrow-divider">/</span> {project.category}</p>
+                {projectHref ? (
+                  <Link href={projectHref} className="project-title-link">
+                    <ScrollSplitHeading as="h2" segments={[{ text: project.title }]} />
+                  </Link>
+                ) : (
+                  <ScrollSplitHeading as="h2" segments={[{ text: project.title }]} />
+                )}
+                <p className="project-description">{project.description}</p>
+                <div className="detail-block"><span className="detail-label">My involvement</span><p>{project.contribution}</p></div>
+                <div className="detail-block"><span className="detail-label">Project areas</span><p>{project.scope.join(" · ")}</p><small>{project.scopeNote}</small></div>
+                <div className="tech-tags" aria-label="Technologies">
+                  {project.stack.length ? project.stack.map((tech) => <span key={tech}>{tech}</span>) : <span>Technology details not listed</span>}
+                </div>
+                {projectHref || projectRepository ? (
+                  <div className="work-project-links">
+                    {projectHref ? (
+                      <Link className="text-link" href={projectHref}>View project <span aria-hidden="true">→</span></Link>
+                    ) : null}
+                    {projectRepository ? (
+                      <a className="text-link" href={projectRepository} target="_blank" rel="noreferrer">{project.repositoryLabel} <span aria-hidden="true">↗</span></a>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
-              {"repository" in project && project.repository ? (
-                <p className="project-repository"><a className="text-link" href={project.repository} target="_blank" rel="noreferrer">{project.repositoryLabel} <span aria-hidden="true">↗</span></a></p>
-              ) : null}
-            </div>
-          </Reveal>
-        ))}
+            </Reveal>
+          );
+        })}
       </div>
     </div>
   );

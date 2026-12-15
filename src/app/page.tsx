@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { AboutStatsGrid } from "@/components/about-stats-grid";
 import { DeviceShowcaseMotion } from "@/components/device-showcase-motion";
 import { InteractivePhone } from "@/components/interactive-phone";
@@ -27,7 +28,31 @@ export default function HomePage() {
             <AboutStatsGrid />
           </div>
         </section>
+
         <div className="home-scroll-spacer" aria-hidden="true" />
+
+        <section className="home-project-showcase" aria-labelledby="home-auracare-title">
+          <div className="home-project-inner">
+            <Link href="/work/auracare" className="home-project-card">
+              <figure className="home-project-media">
+                <Image
+                  src="/images/auracare-hero.webp"
+                  alt="AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS"
+                  width={1672}
+                  height={941}
+                  quality={85}
+                  preload
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 61vw, calc(100vw - 600px)"
+                  className="home-project-hero-img"
+                />
+              </figure>
+              <h2 className="home-project-title" id="home-auracare-title">AuraCare</h2>
+              <p className="home-project-subtitle">Healthcare mobile application</p>
+            </Link>
+          </div>
+        </section>
       </div>
     </>
   );

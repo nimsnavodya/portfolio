@@ -3,10 +3,11 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const SMOOTHING = 0.14;
+const SMOOTHING = 0.1;
 const MOBILE_BREAKPOINT = 760;
 const LAPTOP_VISIBLE_RIGHT_RATIO = 0.902;
-const DEVICE_TEXT_GAP = 8;
+const DEVICE_TEXT_GAP = 5;
+const REVEAL_START_GAP_RATIO = 0.37;
 
 const getLayoutRectInViewport = (element: HTMLElement) => {
   let top = 0;
@@ -32,18 +33,28 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     const laptop = stage?.querySelector<HTMLElement>(".laptop-device");
     const phone = stage?.querySelector<HTMLElement>(".phone-device");
     const about = track?.querySelector<HTMLElement>(".home-about-screen");
+    const aboutInner = about?.querySelector<HTMLElement>(".home-about-inner");
     const aboutIntro = about?.querySelector<HTMLElement>(".home-about-intro");
     if (!stage || !track || !laptop || !phone) return;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let aboutLockedFull = false;
 
     const applyReducedMotionState = () => {
+      aboutLockedFull = false;
       laptop.style.setProperty("--scroll-x", "0px");
       phone.style.setProperty("--scroll-x", "0px");
+      track.style.removeProperty("--about-safe-left");
+      track.style.removeProperty("--about-safe-right");
+      track.style.removeProperty("--about-title-offset-x");
+      track.style.removeProperty("--about-content-width");
       about?.style.setProperty("--about-text-opacity", "1");
       about?.style.setProperty("--about-text-scale", "1");
       about?.style.removeProperty("--about-safe-left");
       about?.style.removeProperty("--about-safe-right");
+      about?.style.removeProperty("--about-title-offset-x");
+      about?.style.removeProperty("--about-origin-x");
+      if (about) about.dataset.aboutVisible = "true";
     };
 
     if (reducedMotionQuery.matches) {
@@ -58,16 +69,58 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     let currentProgress = 0;
     let targetAboutReveal = 0;
     let currentAboutReveal = 0;
-    let targetAboutScale = 0;
-    let currentAboutScale = 0;
+    let directAboutProgress = 0;
     let laptopTravel = 0;
     let phoneTravel = 0;
+    let laptopVisualRightAtRest = 0;
+    let phoneVisualLeftAtRest = 0;
+    let finalGap = 1;
+
+    const applyDirectScale = () => {
+      about?.style.setProperty(
+        "--about-text-scale",
+        aboutLockedFull ? "1" : (0.5 + 0.5 * directAboutProgress).toFixed(4),
+      );
+    };
 
     const applyStyles = () => {
       laptop.style.setProperty("--scroll-x", `${(-laptopTravel * currentProgress).toFixed(1)}px`);
       phone.style.setProperty("--scroll-x", `${(phoneTravel * currentProgress).toFixed(1)}px`);
-      about?.style.setProperty("--about-text-opacity", currentAboutReveal.toFixed(3));
-      about?.style.setProperty("--about-text-scale", (0.5 + 0.5 * currentAboutScale).toFixed(4));
+
+      if (window.innerWidth > MOBILE_BREAKPOINT) {
+        const liveLaptopRight = laptopVisualRightAtRest - laptopTravel * currentProgress;
+        const livePhoneLeft = phoneVisualLeftAtRest + phoneTravel * currentProgress;
+        const openRatio = (livePhoneLeft - liveLaptopRight) / Math.max(1, finalGap);
+        const revealSpan = 1 - REVEAL_START_GAP_RATIO;
+        const gapReveal = clamp((openRatio - REVEAL_START_GAP_RATIO) / revealSpan);
+        const revealOpacity = Math.min(gapReveal, currentAboutReveal);
+
+        if (!aboutLockedFull && directAboutProgress >= 0.999 && revealOpacity >= 0.995) {
+          aboutLockedFull = true;
+        }
+
+        about?.style.setProperty(
+          "--about-text-opacity",
+          aboutLockedFull ? "1" : (0.5 + 0.5 * revealOpacity).toFixed(3),
+        );
+        if (about) {
+          about.dataset.aboutVisible = aboutLockedFull || revealOpacity > 0.02 ? "true" : "false";
+        }
+      } else {
+        if (!aboutLockedFull && directAboutProgress >= 0.999 && currentAboutReveal >= 0.995) {
+          aboutLockedFull = true;
+        }
+
+        about?.style.setProperty(
+          "--about-text-opacity",
+          aboutLockedFull ? "1" : (0.5 + 0.5 * currentAboutReveal).toFixed(3),
+        );
+        if (about) {
+          delete about.dataset.aboutVisible;
+        }
+      }
+
+      applyDirectScale();
     };
 
     const computeTargets = () => {
@@ -76,21 +129,42 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       const introTop = introBounds
         ? introBounds.top
         : (about ? getLayoutRectInViewport(about).top : viewportHeight);
-      const introTopDoc = window.scrollY + introTop;
-      const revealStartScroll = Math.max(0, introTopDoc - viewportHeight);
-      const deviceScrollEnd = Math.max(viewportHeight * 0.28, revealStartScroll + viewportHeight * 0.12);
-      const rawProgress = clamp(window.scrollY / deviceScrollEnd);
-      targetProgress = 1 - Math.pow(1 - rawProgress, 2.4);
+      if (introTop >= viewportHeight) {
+        aboutLockedFull = false;
+      }
+      const innerBounds = aboutInner
+        ? getLayoutRectInViewport(aboutInner)
+        : introBounds;
+      const innerCenterDoc = window.scrollY + (
+        innerBounds
+          ? innerBounds.top + innerBounds.height / 2
+          : viewportHeight * 1.5
+      );
+      const deviceScrollEnd = Math.max(1, innerCenterDoc - viewportHeight / 2);
+      targetProgress = clamp(window.scrollY / deviceScrollEnd);
 
-      const fadeDistance = Math.max(1, viewportHeight * 0.3);
+      const revealStartScroll = Math.max(0, window.scrollY + introTop - viewportHeight);
+      const isDesktop = window.innerWidth > MOBILE_BREAKPOINT;
+      const fadeDistance = isDesktop
+        ? Math.max(viewportHeight * 0.6, deviceScrollEnd - revealStartScroll)
+        : Math.max(1, viewportHeight * 0.6);
       targetAboutReveal = aboutIntro || about
         ? clamp((viewportHeight - introTop) / fadeDistance)
         : 1;
 
-      const scaleDistance = Math.max(1, viewportHeight * 0.25);
-      targetAboutScale = aboutIntro || about
-        ? clamp((viewportHeight - introTop) / scaleDistance)
-        : 1;
+      if (isDesktop) {
+        const targetOpenRatio =
+          (phoneVisualLeftAtRest +
+            phoneTravel * targetProgress -
+            (laptopVisualRightAtRest - laptopTravel * targetProgress)) /
+          Math.max(1, finalGap);
+        const targetGapReveal = clamp(
+          (targetOpenRatio - REVEAL_START_GAP_RATIO) / (1 - REVEAL_START_GAP_RATIO),
+        );
+        directAboutProgress = Math.min(targetGapReveal, targetAboutReveal);
+      } else {
+        directAboutProgress = targetAboutReveal;
+      }
     };
 
     const render = () => {
@@ -98,17 +172,10 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       if (Math.abs(targetProgress - currentProgress) < 0.001) currentProgress = targetProgress;
       currentAboutReveal += (targetAboutReveal - currentAboutReveal) * SMOOTHING;
       if (Math.abs(targetAboutReveal - currentAboutReveal) < 0.001) currentAboutReveal = targetAboutReveal;
-      currentAboutScale += (targetAboutScale - currentAboutScale) * SMOOTHING;
-      if (Math.abs(targetAboutScale - currentAboutScale) < 0.001) currentAboutScale = targetAboutScale;
 
       applyStyles();
       frame = 0;
-      if (
-        visible &&
-        (currentProgress !== targetProgress ||
-          currentAboutReveal !== targetAboutReveal ||
-          currentAboutScale !== targetAboutScale)
-      ) {
+      if (visible && (currentProgress !== targetProgress || currentAboutReveal !== targetAboutReveal)) {
         frame = window.requestAnimationFrame(render);
       }
     };
@@ -120,10 +187,10 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         initialized = true;
         currentProgress = targetProgress;
         currentAboutReveal = targetAboutReveal;
-        currentAboutScale = targetAboutScale;
         applyStyles();
         return;
       }
+      applyDirectScale();
       if (!frame) frame = window.requestAnimationFrame(render);
     };
 
@@ -137,33 +204,67 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         Math.max(0, laptopBounds.left + laptopBounds.width / 2 + Math.min(48, window.innerWidth * 0.035)) + 110;
       phoneTravel = Math.max(0, window.innerWidth - 34 - phoneBounds.right);
 
-      if (about) {
-        if (window.innerWidth > MOBILE_BREAKPOINT) {
-          const layoutWidth = document.documentElement.clientWidth || window.innerWidth;
-          const laptopImg = laptop.querySelector<HTMLElement>("img");
-          const laptopImgBounds = laptopImg?.getBoundingClientRect();
-          const laptopVisualRightAtRest = laptopImgBounds
-            ? laptopImgBounds.left + laptopImgBounds.width * LAPTOP_VISIBLE_RIGHT_RATIO
-            : laptopBounds.right;
-          const laptopFinalRight = Math.max(0, laptopVisualRightAtRest - laptopTravel);
+      const layoutWidth = document.documentElement.clientWidth || window.innerWidth;
+      const laptopImg = laptop.querySelector<HTMLElement>("img");
+      const laptopImgBounds = laptopImg?.getBoundingClientRect();
+      laptopVisualRightAtRest = laptopImgBounds
+        ? laptopImgBounds.left + laptopImgBounds.width * LAPTOP_VISIBLE_RIGHT_RATIO
+        : laptopBounds.right;
 
-          const phoneChassis = phone.querySelector<HTMLElement>(".phone-chassis");
-          const phoneVisualLeftAtRest = (phoneChassis ?? phone).getBoundingClientRect().left;
-          const phoneFinalLeft = Math.min(layoutWidth, phoneVisualLeftAtRest + phoneTravel);
+      const phoneChassis = phone.querySelector<HTMLElement>(".phone-chassis");
+      phoneVisualLeftAtRest = (phoneChassis ?? phone).getBoundingClientRect().left;
 
-          const safeLeft = `${Math.max(12, Math.ceil(laptopFinalRight + DEVICE_TEXT_GAP))}px`;
-          const safeRight = `${Math.max(12, Math.ceil(layoutWidth - phoneFinalLeft + DEVICE_TEXT_GAP))}px`;
+      const laptopFinalRight = Math.max(0, laptopVisualRightAtRest - laptopTravel);
+      const phoneFinalLeft = Math.min(layoutWidth, phoneVisualLeftAtRest + phoneTravel);
+      finalGap = Math.max(1, phoneFinalLeft - laptopFinalRight);
 
-          if (about.style.getPropertyValue("--about-safe-left") !== safeLeft) {
-            about.style.setProperty("--about-safe-left", safeLeft);
-          }
-          if (about.style.getPropertyValue("--about-safe-right") !== safeRight) {
-            about.style.setProperty("--about-safe-right", safeRight);
-          }
-        } else {
+      if (window.innerWidth > MOBILE_BREAKPOINT) {
+        const safeLeftPx = Math.max(8, Math.ceil(laptopFinalRight + DEVICE_TEXT_GAP));
+        const safeRightPx = Math.max(8, Math.ceil(layoutWidth - phoneFinalLeft + DEVICE_TEXT_GAP));
+        const safeLeft = `${safeLeftPx}px`;
+        const safeRight = `${safeRightPx}px`;
+
+        const wordmark = document.querySelector<HTMLElement>(".site-header .wordmark");
+        const wordmarkRect = wordmark?.getBoundingClientRect();
+        const headerCenterX = wordmarkRect
+          ? wordmarkRect.left + wordmarkRect.width / 2
+          : layoutWidth / 2;
+        const innerCenterX = safeLeftPx + (layoutWidth - safeLeftPx - safeRightPx) / 2;
+        const titleOffsetX = `${(headerCenterX - innerCenterX).toFixed(1)}px`;
+        const aboutContentWidth = `${Math.max(0, layoutWidth - safeLeftPx - safeRightPx)}px`;
+
+        if (track.style.getPropertyValue("--about-safe-left") !== safeLeft) {
+          track.style.setProperty("--about-safe-left", safeLeft);
+        }
+        if (track.style.getPropertyValue("--about-safe-right") !== safeRight) {
+          track.style.setProperty("--about-safe-right", safeRight);
+        }
+        if (track.style.getPropertyValue("--about-title-offset-x") !== titleOffsetX) {
+          track.style.setProperty("--about-title-offset-x", titleOffsetX);
+        }
+        if (track.style.getPropertyValue("--about-content-width") !== aboutContentWidth) {
+          track.style.setProperty("--about-content-width", aboutContentWidth);
+        }
+
+        if (about) {
+          const originX = `${(headerCenterX - safeLeftPx).toFixed(1)}px`;
+
           about.style.removeProperty("--about-safe-left");
           about.style.removeProperty("--about-safe-right");
+          about.style.removeProperty("--about-title-offset-x");
+          if (about.style.getPropertyValue("--about-origin-x") !== originX) {
+            about.style.setProperty("--about-origin-x", originX);
+          }
         }
+      } else {
+        track.style.removeProperty("--about-safe-left");
+        track.style.removeProperty("--about-safe-right");
+        track.style.removeProperty("--about-title-offset-x");
+        track.style.removeProperty("--about-content-width");
+        about?.style.removeProperty("--about-safe-left");
+        about?.style.removeProperty("--about-safe-right");
+        about?.style.removeProperty("--about-title-offset-x");
+        about?.style.removeProperty("--about-origin-x");
       }
 
       if (initialized) applyStyles();
