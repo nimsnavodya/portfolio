@@ -5,10 +5,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const SMOOTHING = 0.14;
 const MOBILE_BREAKPOINT = 760;
-const LAPTOP_VISIBLE_RIGHT_RATIO = 0.905;
-const LAPTOP_TEXT_GAP = 5;
-const MIN_PHONE_TEXT_GAP = 14;
-const MAX_PHONE_TEXT_GAP = 22;
+const LAPTOP_VISIBLE_RIGHT_RATIO = 0.902;
+const DEVICE_TEXT_GAP = 8;
 
 const getLayoutRectInViewport = (element: HTMLElement) => {
   let top = 0;
@@ -78,12 +76,11 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       const introTop = introBounds
         ? introBounds.top
         : (about ? getLayoutRectInViewport(about).top : viewportHeight);
-      const introCenter = introBounds
-        ? introBounds.top + introBounds.height / 2
-        : introTop + viewportHeight / 2;
-
-      const scrollEnd = Math.max(1, window.scrollY + introCenter - viewportHeight / 2);
-      targetProgress = clamp(window.scrollY / scrollEnd);
+      const introTopDoc = window.scrollY + introTop;
+      const revealStartScroll = Math.max(0, introTopDoc - viewportHeight);
+      const deviceScrollEnd = Math.max(viewportHeight * 0.28, revealStartScroll + viewportHeight * 0.12);
+      const rawProgress = clamp(window.scrollY / deviceScrollEnd);
+      targetProgress = 1 - Math.pow(1 - rawProgress, 2.4);
 
       const fadeDistance = Math.max(1, viewportHeight * 0.3);
       targetAboutReveal = aboutIntro || about
@@ -154,12 +151,8 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
           const phoneVisualLeftAtRest = (phoneChassis ?? phone).getBoundingClientRect().left;
           const phoneFinalLeft = Math.min(layoutWidth, phoneVisualLeftAtRest + phoneTravel);
 
-          const rightGutter = Math.min(
-            MAX_PHONE_TEXT_GAP,
-            Math.max(MIN_PHONE_TEXT_GAP, Math.round(layoutWidth * 0.014)),
-          );
-          const safeLeft = `${Math.max(16, Math.round(laptopFinalRight + LAPTOP_TEXT_GAP))}px`;
-          const safeRight = `${Math.max(16, Math.ceil(layoutWidth - phoneFinalLeft + rightGutter))}px`;
+          const safeLeft = `${Math.max(12, Math.ceil(laptopFinalRight + DEVICE_TEXT_GAP))}px`;
+          const safeRight = `${Math.max(12, Math.ceil(layoutWidth - phoneFinalLeft + DEVICE_TEXT_GAP))}px`;
 
           if (about.style.getPropertyValue("--about-safe-left") !== safeLeft) {
             about.style.setProperty("--about-safe-left", safeLeft);

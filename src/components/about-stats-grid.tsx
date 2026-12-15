@@ -30,7 +30,7 @@ const STAT_ITEMS: StatItem[] = [
     kind: "ordinal",
     target: 3,
     finalText: "3rd",
-    description: "year CIS undergraduate at SUSL",
+    description: "Year CIS undergraduate at SUSL",
   },
   {
     id: "projects",
@@ -44,7 +44,7 @@ const STAT_ITEMS: StatItem[] = [
     kind: "padded",
     target: 3,
     finalText: "03",
-    description: "Focus areas: Data · Mobile · Fullstack",
+    description: "Data · Mobile · Fullstack",
   },
   {
     id: "data",
