@@ -24,6 +24,25 @@ const getLayoutRectInViewport = (element: HTMLElement) => {
   };
 };
 
+const measureCharEdge = (
+  element: Element | null,
+  charIndex: number,
+  edge: "left" | "right",
+): number | null => {
+  if (!element) return null;
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const textNode = walker.nextNode();
+  const text = textNode?.textContent ?? "";
+  if (!textNode || !text.length) return null;
+  const index = charIndex < 0 ? text.length + charIndex : charIndex;
+  if (index < 0 || index >= text.length) return null;
+  const range = document.createRange();
+  range.setStart(textNode, index);
+  range.setEnd(textNode, index + 1);
+  const rect = range.getBoundingClientRect();
+  return rect.width > 0 ? rect[edge] : null;
+};
+
 export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -35,6 +54,9 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     const about = track?.querySelector<HTMLElement>(".home-about-screen");
     const aboutInner = about?.querySelector<HTMLElement>(".home-about-inner");
     const aboutIntro = about?.querySelector<HTMLElement>(".home-about-intro");
+    const aboutGrid = about?.querySelector<HTMLElement>(".home-about-grid");
+    const project = track?.querySelector<HTMLElement>(".home-project-showcase");
+    const projectMedia = project?.querySelector<HTMLElement>(".home-project-media");
     if (!stage || !track || !laptop || !phone) return;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -48,6 +70,8 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       track.style.removeProperty("--about-safe-right");
       track.style.removeProperty("--about-title-offset-x");
       track.style.removeProperty("--about-content-width");
+      track.style.removeProperty("--project-edge-left");
+      track.style.removeProperty("--project-edge-width");
       about?.style.setProperty("--about-text-opacity", "1");
       about?.style.setProperty("--about-text-scale", "1");
       about?.style.removeProperty("--about-safe-left");
@@ -55,6 +79,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       about?.style.removeProperty("--about-title-offset-x");
       about?.style.removeProperty("--about-origin-x");
       if (about) about.dataset.aboutVisible = "true";
+      project?.style.setProperty("--project-scroll-scale", "1");
     };
 
     if (reducedMotionQuery.matches) {
@@ -70,6 +95,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     let targetAboutReveal = 0;
     let currentAboutReveal = 0;
     let directAboutProgress = 0;
+    let directProjectScaleProgress = 0;
     let laptopTravel = 0;
     let phoneTravel = 0;
     let laptopVisualRightAtRest = 0;
@@ -80,6 +106,10 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       about?.style.setProperty(
         "--about-text-scale",
         aboutLockedFull ? "1" : (0.5 + 0.5 * directAboutProgress).toFixed(4),
+      );
+      project?.style.setProperty(
+        "--project-scroll-scale",
+        (0.8 + 0.2 * directProjectScaleProgress).toFixed(4),
       );
     };
 
@@ -165,6 +195,14 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       } else {
         directAboutProgress = targetAboutReveal;
       }
+
+      if (projectMedia) {
+        const mediaTop = getLayoutRectInViewport(projectMedia).top;
+        const projectScaleDistance = Math.max(1, viewportHeight / 3);
+        directProjectScaleProgress = clamp((viewportHeight - mediaTop) / projectScaleDistance);
+      } else {
+        directProjectScaleProgress = 1;
+      }
     };
 
     const render = () => {
@@ -246,6 +284,38 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
           track.style.setProperty("--about-content-width", aboutContentWidth);
         }
 
+        const prevAboutScale = about?.style.getPropertyValue("--about-text-scale") ?? "";
+        about?.style.setProperty("--about-text-scale", "1");
+
+        const aboutLabels = aboutGrid ? Array.from(aboutGrid.querySelectorAll(".home-about-label")) : [];
+        const dataLabel = aboutLabels.find((el) => el.textContent?.includes("Data Analytics")) ?? null;
+        const valueSizers = aboutGrid ? Array.from(aboutGrid.querySelectorAll(".home-about-value-sizer")) : [];
+        const fullstackSizer = valueSizers.find((el) => el.textContent?.trim() === "FULLSTACK") ?? null;
+
+        const gridRect = aboutGrid?.getBoundingClientRect() ?? null;
+        const firstDLeft = measureCharEdge(dataLabel, 0, "left");
+        const lastKRight = measureCharEdge(fullstackSizer, -1, "right");
+
+        if (prevAboutScale) {
+          about?.style.setProperty("--about-text-scale", prevAboutScale);
+        } else {
+          about?.style.removeProperty("--about-text-scale");
+        }
+
+        const edgeLeftPx = Math.max(0, firstDLeft ?? gridRect?.left ?? safeLeftPx);
+        const edgeRightPx = Math.min(layoutWidth, lastKRight ?? gridRect?.right ?? (layoutWidth - safeRightPx));
+        const projectEdgeWidthPx = Math.min(layoutWidth, Math.max(0, (edgeRightPx - edgeLeftPx) * 1.1236));
+        const projectCenteredLeftPx = Math.max(0, headerCenterX - projectEdgeWidthPx / 2);
+        const projectEdgeLeft = `${projectCenteredLeftPx.toFixed(1)}px`;
+        const projectEdgeWidth = `${projectEdgeWidthPx.toFixed(1)}px`;
+
+        if (track.style.getPropertyValue("--project-edge-left") !== projectEdgeLeft) {
+          track.style.setProperty("--project-edge-left", projectEdgeLeft);
+        }
+        if (track.style.getPropertyValue("--project-edge-width") !== projectEdgeWidth) {
+          track.style.setProperty("--project-edge-width", projectEdgeWidth);
+        }
+
         if (about) {
           const originX = `${(headerCenterX - safeLeftPx).toFixed(1)}px`;
 
@@ -261,6 +331,8 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         track.style.removeProperty("--about-safe-right");
         track.style.removeProperty("--about-title-offset-x");
         track.style.removeProperty("--about-content-width");
+        track.style.removeProperty("--project-edge-left");
+        track.style.removeProperty("--project-edge-width");
         about?.style.removeProperty("--about-safe-left");
         about?.style.removeProperty("--about-safe-right");
         about?.style.removeProperty("--about-title-offset-x");
@@ -284,6 +356,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     const resizeObserver = new ResizeObserver(() => measure());
     resizeObserver.observe(stage);
     if (aboutIntro) resizeObserver.observe(aboutIntro);
+    if (aboutGrid) resizeObserver.observe(aboutGrid);
 
     const handleMotionPreferenceChange = (event: MediaQueryListEvent) => {
       if (event.matches) {

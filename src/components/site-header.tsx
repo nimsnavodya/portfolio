@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ProjectPanel } from "@/components/project-panel";
 
 const links = [
   { href: "/", label: "Home" },
@@ -17,8 +18,11 @@ const SCROLL_DIRECTION_THRESHOLD = 6;
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [projectsOpen, setProjectsOpen] = useState(false);
   const [controlsHidden, setControlsHidden] = useState(false);
   const [menuAsLabel, setMenuAsLabel] = useState(false);
+  const projectButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeProjects = useCallback(() => setProjectsOpen(false), []);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -78,40 +82,78 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="site-header">
-      <div className="header-inner">
-        <Link className={`wordmark${controlsHidden ? " is-scrolled" : ""}`} href="/" onClick={() => setOpen(false)} aria-label="Nimsara Weerasinghe — home">
-          <span>Nimsara Weerasinghe</span>
-        </Link>
-        <Link className={`project-button${controlsHidden ? " is-hidden" : ""}`} href="/work">Project</Link>
-        <button
-          className={`menu-toggle${open ? " is-open" : ""}${menuAsLabel ? " is-scrolled" : " is-at-top"}${controlsHidden ? " is-hidden" : ""}`}
-          type="button"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
-          aria-controls="primary-navigation"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span className="menu-toggle-icon" aria-hidden="true"><span /><span /><span /></span>
-          <span className="menu-toggle-label" aria-hidden="true">MENU</span>
-        </button>
-        <nav id="primary-navigation" className={`main-nav${open ? " is-open" : ""}`} aria-label="Main navigation">
-          {links.map(({ href, label }) => {
-            const active = pathname === href || (href !== "/" && pathname.startsWith(href));
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`nav-link${active ? " active" : ""}`}
-                aria-current={active ? "page" : undefined}
-                onClick={() => setOpen(false)}
-              >
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-    </header>
+    <>
+      <header className="site-header">
+        <div className="header-inner">
+          <Link
+            className={`wordmark${controlsHidden ? " is-scrolled" : ""}`}
+            href="/"
+            onClick={() => {
+              setOpen(false);
+              setProjectsOpen(false);
+            }}
+            aria-label="Nimsara Weerasinghe — home"
+          >
+            <span>Nimsara Weerasinghe</span>
+          </Link>
+          <button
+            ref={projectButtonRef}
+            type="button"
+            className={`project-button${controlsHidden ? " is-hidden" : ""}${projectsOpen ? " is-panel-open" : ""}`}
+            aria-expanded={projectsOpen}
+            aria-controls="project-panel"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setOpen(false);
+              setProjectsOpen((value) => !value);
+            }}
+          >
+            <span className="project-button-label">Project</span>
+            <span className="project-button-arrow" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                <path
+                  d="M2.25 6.5H10.5M10.5 6.5L7 3M10.5 6.5L7 10"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </button>
+          <button
+            className={`menu-toggle${open ? " is-open" : ""}${menuAsLabel ? " is-scrolled" : " is-at-top"}${controlsHidden ? " is-hidden" : ""}`}
+            type="button"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            aria-controls="primary-navigation"
+            onClick={() => {
+              setProjectsOpen(false);
+              setOpen((value) => !value);
+            }}
+          >
+            <span className="menu-toggle-icon" aria-hidden="true"><span /><span /><span /></span>
+            <span className="menu-toggle-label" aria-hidden="true">MENU</span>
+          </button>
+          <nav id="primary-navigation" className={`main-nav${open ? " is-open" : ""}`} aria-label="Main navigation">
+            {links.map(({ href, label }) => {
+              const active = pathname === href || (href !== "/" && pathname.startsWith(href));
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`nav-link${active ? " active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+      <ProjectPanel open={projectsOpen} onClose={closeProjects} triggerRef={projectButtonRef} />
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ProjectTransitionProvider } from "@/components/project-transition-context";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
@@ -15,8 +16,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-        <SiteHeader />
-        <main>{children}</main>
+        <ProjectTransitionProvider>
+          <SiteHeader />
+          <main>{children}</main>
+        </ProjectTransitionProvider>
       </body>
     </html>
   );

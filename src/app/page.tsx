@@ -33,24 +33,32 @@ export default function HomePage() {
 
         <section className="home-project-showcase" aria-labelledby="home-auracare-title">
           <div className="home-project-inner">
-            <Link href="/work/auracare" className="home-project-card">
-              <figure className="home-project-media">
-                <Image
-                  src="/images/auracare-hero.webp"
-                  alt="AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS"
-                  width={1672}
-                  height={941}
-                  quality={85}
-                  preload
-                  loading="eager"
-                  fetchPriority="high"
-                  sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 61vw, calc(100vw - 600px)"
-                  className="home-project-hero-img"
-                />
-              </figure>
-              <h2 className="home-project-title" id="home-auracare-title">AuraCare</h2>
-              <p className="home-project-subtitle">Healthcare mobile application</p>
-            </Link>
+            <div className="home-project-card">
+              <Link
+                href="/work/auracare"
+                className="home-project-media-link"
+                aria-label="Open AuraCare project"
+              >
+                <figure className="home-project-media">
+                  <Image
+                    src="/images/auracare-hero-transparent.png"
+                    alt="AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS"
+                    width={3344}
+                    height={1882}
+                    quality={95}
+                    preload
+                    loading="eager"
+                    fetchPriority="high"
+                    sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
+                    className="home-project-hero-img"
+                  />
+                </figure>
+              </Link>
+              <Link href="/work/auracare" className="home-project-copy">
+                <h2 className="home-project-title" id="home-auracare-title">AuraCare</h2>
+                <p className="home-project-subtitle">Healthcare mobile application</p>
+              </Link>
+            </div>
           </div>
         </section>
       </div>
