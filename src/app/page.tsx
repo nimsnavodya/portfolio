@@ -1,8 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { AboutStatsGrid } from "@/components/about-stats-grid";
 import { DeviceShowcaseMotion } from "@/components/device-showcase-motion";
+import { HomeAuraCareShowcase } from "@/components/home-auracare-showcase";
 import { InteractivePhone } from "@/components/interactive-phone";
+import { LaptopDinoGame } from "@/components/laptop-dino-game";
 
 export default function HomePage() {
   return (
@@ -11,8 +12,9 @@ export default function HomePage() {
       <div className="device-scroll-track">
         <section className="device-hero" aria-label="Portfolio devices">
           <DeviceShowcaseMotion>
-            <figure className="laptop-device" role="img" aria-label="Laptop displaying a portfolio website">
+            <figure className="laptop-device" role="group" aria-label="Laptop showing playable monochrome endless runner game">
               <Image src="/images/laptop-device-mono.png" alt="" width={1672} height={941} priority />
+              <LaptopDinoGame />
             </figure>
 
             <InteractivePhone />
@@ -31,36 +33,7 @@ export default function HomePage() {
 
         <div className="home-scroll-spacer" aria-hidden="true" />
 
-        <section className="home-project-showcase" aria-labelledby="home-auracare-title">
-          <div className="home-project-inner">
-            <div className="home-project-card">
-              <Link
-                href="/work/auracare"
-                className="home-project-media-link"
-                aria-label="Open AuraCare project"
-              >
-                <figure className="home-project-media">
-                  <Image
-                    src="/images/auracare-hero-transparent.png"
-                    alt="AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS"
-                    width={3344}
-                    height={1882}
-                    quality={95}
-                    preload
-                    loading="eager"
-                    fetchPriority="high"
-                    sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
-                    className="home-project-hero-img"
-                  />
-                </figure>
-              </Link>
-              <Link href="/work/auracare" className="home-project-copy">
-                <h2 className="home-project-title" id="home-auracare-title">AuraCare</h2>
-                <p className="home-project-subtitle">Healthcare mobile application</p>
-              </Link>
-            </div>
-          </div>
-        </section>
+        <HomeAuraCareShowcase />
       </div>
     </>
   );

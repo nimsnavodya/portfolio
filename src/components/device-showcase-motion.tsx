@@ -60,7 +60,29 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     if (!stage || !track || !laptop || !phone) return;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const HEADER_CLEARANCE = 78;
     let aboutLockedFull = false;
+
+    const getPopoutSectionEligibility = () => {
+      const viewportHeight = Math.max(1, window.innerHeight);
+      const projectTargets = Array.from(
+        track.querySelectorAll<HTMLElement>(".home-project-media, .home-project-showcase"),
+      );
+      const hasProjectStarted = projectTargets.some((el) => {
+        if (el.classList.contains("home-project-showcase") && el.querySelector(".home-project-media")) {
+          return false;
+        }
+        return getLayoutRectInViewport(el).top < viewportHeight;
+      });
+
+      const aboutTarget = aboutInner ?? about;
+      const aboutBounds = aboutTarget ? getLayoutRectInViewport(aboutTarget) : null;
+      const isAboutActive = aboutBounds
+        ? aboutBounds.top < viewportHeight && aboutBounds.top + aboutBounds.height > HEADER_CLEARANCE
+        : false;
+
+      return { hasProjectStarted, isAboutActive };
+    };
 
     const applyReducedMotionState = () => {
       aboutLockedFull = false;
@@ -80,11 +102,37 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       about?.style.removeProperty("--about-origin-x");
       if (about) about.dataset.aboutVisible = "true";
       project?.style.setProperty("--project-scroll-scale", "1");
+      const phoneRect = phone.getBoundingClientRect();
+      const visibleAtRest =
+        phoneRect.width > 0 && phoneRect.bottom > 80 && phoneRect.top < window.innerHeight - 40;
+      const isDesktop = window.innerWidth > MOBILE_BREAKPOINT;
+      const { hasProjectStarted, isAboutActive } = getPopoutSectionEligibility();
+      const inAllowedShowcase = isDesktop
+        ? !hasProjectStarted && (window.scrollY <= 24 || isAboutActive)
+        : !hasProjectStarted && window.scrollY <= 24;
+      const enabledAtRest = visibleAtRest && inAllowedShowcase;
+      phone.dataset.popoutEnabled = enabledAtRest ? "true" : "false";
+      window.dispatchEvent(
+        new CustomEvent("portfolio:phone-popout-window", {
+          detail: {
+            enabled: enabledAtRest,
+            mode: isDesktop ? "desktop" : "mobile",
+          },
+        }),
+      );
     };
 
     if (reducedMotionQuery.matches) {
+      const handleReducedSync = () => applyReducedMotionState();
       applyReducedMotionState();
-      return;
+      window.addEventListener("scroll", handleReducedSync, { passive: true });
+      window.addEventListener("resize", handleReducedSync);
+      window.addEventListener("portfolio:phone-popout-request", handleReducedSync);
+      return () => {
+        window.removeEventListener("scroll", handleReducedSync);
+        window.removeEventListener("resize", handleReducedSync);
+        window.removeEventListener("portfolio:phone-popout-request", handleReducedSync);
+      };
     }
 
     let visible = true;
@@ -101,6 +149,52 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     let laptopVisualRightAtRest = 0;
     let phoneVisualLeftAtRest = 0;
     let finalGap = 1;
+    let lastPopoutEnabled: boolean | null = null;
+    let lastPopoutMode: "desktop" | "mobile" | null = null;
+
+    const syncPopoutWindow = (force = false) => {
+      const viewportHeight = Math.max(1, window.innerHeight);
+      const isDesktop = window.innerWidth > MOBILE_BREAKPOINT;
+      const mode: "desktop" | "mobile" = isDesktop ? "desktop" : "mobile";
+
+      const isStationary = Math.abs(targetProgress - currentProgress) <= 0.003;
+      const isSettledAtStart = currentProgress <= 0.005 && targetProgress <= 0.005;
+      const isSettledAtEnd = currentProgress >= 0.995 && targetProgress >= 0.995;
+
+      const phoneRect = phone.getBoundingClientRect();
+      const isPhoneVisible =
+        visible &&
+        phoneRect.width > 0 &&
+        phoneRect.bottom > 80 &&
+        phoneRect.top < viewportHeight - 40;
+
+      const { hasProjectStarted, isAboutActive } = getPopoutSectionEligibility();
+
+      // Desktop: active only during the settled Hero/profile showcase OR while the About section is active,
+      // and never once any homepage project preview starts entering the viewport.
+      // Mobile: active only when settled at the top hero (before About slides over the devices) and before projects.
+      const enabled = isDesktop
+        ? isPhoneVisible &&
+          isStationary &&
+          !hasProjectStarted &&
+          (isSettledAtStart || (isSettledAtEnd && isAboutActive))
+        : isPhoneVisible &&
+          isStationary &&
+          isSettledAtStart &&
+          !hasProjectStarted &&
+          window.scrollY <= 24;
+
+      if (force || enabled !== lastPopoutEnabled || mode !== lastPopoutMode) {
+        lastPopoutEnabled = enabled;
+        lastPopoutMode = mode;
+        phone.dataset.popoutEnabled = enabled ? "true" : "false";
+        window.dispatchEvent(
+          new CustomEvent("portfolio:phone-popout-window", {
+            detail: { enabled, mode },
+          }),
+        );
+      }
+    };
 
     const applyDirectScale = () => {
       about?.style.setProperty(
@@ -151,6 +245,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       }
 
       applyDirectScale();
+      syncPopoutWindow();
     };
 
     const computeTargets = () => {
@@ -229,6 +324,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         return;
       }
       applyDirectScale();
+      syncPopoutWindow();
       if (!frame) frame = window.requestAnimationFrame(render);
     };
 
@@ -371,8 +467,11 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       }
     };
 
+    const handlePopoutRequest = () => syncPopoutWindow(true);
+
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", measure);
+    window.addEventListener("portfolio:phone-popout-request", handlePopoutRequest);
     reducedMotionQuery.addEventListener("change", handleMotionPreferenceChange);
     document.fonts?.ready.then(() => measure());
     measure();
@@ -382,6 +481,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       resizeObserver.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", measure);
+      window.removeEventListener("portfolio:phone-popout-request", handlePopoutRequest);
       reducedMotionQuery.removeEventListener("change", handleMotionPreferenceChange);
       if (frame) window.cancelAnimationFrame(frame);
     };

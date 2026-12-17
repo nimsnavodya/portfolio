@@ -106,12 +106,21 @@ export function AuraCareDetailView() {
   const revealRef = useRef<HTMLDivElement | null>(null);
   const activeRunRef = useRef<ActiveRun | null>(null);
 
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("portfolio:phone-popout-close", { detail: { immediate: true } }));
+  }, []);
+
   // Step 1: Synchronously measure final resting geometry and set frame 0 before paint.
   useLayoutEffect(() => {
     if (!transition || transition.projectId !== "auracare" || transition.phase !== "navigating") {
       return;
     }
     if (activeRunRef.current?.id === transition.id) {
+      return;
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finishTransition(transition.id);
       return;
     }
 
@@ -219,6 +228,7 @@ export function AuraCareDetailView() {
               quality={95}
               preload
               loading="eager"
+              decoding="sync"
               fetchPriority="high"
               sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
               className="project-case-hero-img"
@@ -277,8 +287,8 @@ export function AuraCareDetailView() {
           </section>
 
           <nav className="project-case-nav" aria-label="Project navigation">
-            <Link className="text-link" href="/work">
-              <span aria-hidden="true">←</span> Back to work
+            <Link className="text-link" href="/">
+              <span aria-hidden="true">←</span> Back to home
             </Link>
             <a
               className="text-link"

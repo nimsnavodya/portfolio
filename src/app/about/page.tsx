@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
 import { ScrollSplitHeading } from "@/components/scroll-split-heading";
+import { skillGroups } from "@/data/skills";
 
 export const metadata: Metadata = { title: "About" };
-
-const skillGroups = [
-  { title: "Mobile", skills: ["Flutter", "Dart", "React Native", "Android Studio"] },
-  { title: "Web", skills: ["Next.js", "Tailwind CSS"] },
-  { title: "Data & media", skills: ["MongoDB", "SQL · basic", "Cloudinary"] },
-  { title: "Tools & platforms", skills: ["Git", "GitHub", "Docker", "Google Cloud Platform"] },
-];
 
 export default function AboutPage() {
   return (

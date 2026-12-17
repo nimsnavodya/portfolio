@@ -48,8 +48,9 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
   const wasOpenRef = useRef(false);
 
   const visibleActiveId = open ? activeId : null;
-  const isHandoffHold = transition?.phase === "navigating";
-  const isHandoffCut = transition?.phase === "animating" && !open;
+  const isPanelTransition = transition?.source === "panel";
+  const isHandoffHold = isPanelTransition && transition.phase === "navigating";
+  const isHandoffCut = isPanelTransition && transition.phase === "animating" && !open;
   const resolvedPreviewId =
     (isHandoffHold ? transition.projectId : null) ?? visibleActiveId ?? lastPreviewId;
   const previewProject = PROJECTS.find((p) => p.id === resolvedPreviewId) ?? PROJECTS[0];
@@ -58,6 +59,7 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
   useEffect(() => {
     if (open) {
       wasOpenRef.current = true;
+      window.dispatchEvent(new CustomEvent("portfolio:phone-popout-close", { detail: { immediate: false } }));
       for (const project of PROJECTS) {
         router.prefetch(project.href);
       }
@@ -102,6 +104,8 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
       return;
     }
 
+    window.dispatchEvent(new CustomEvent("portfolio:phone-popout-close", { detail: { immediate: true } }));
+
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isTouchOrMobile =
       window.innerWidth <= 760 || window.matchMedia("(hover: none)").matches;
@@ -127,19 +131,24 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
     startTransition({
       projectId: project.id,
       href: project.href,
+      source: "panel",
       fromRect: {
         left: centerX - width / 2,
         top: rect.top,
         width,
         height,
       },
+      imageSrc: project.imageSrc,
+      imageAlt: project.imageAlt,
+      imageWidth: project.imageWidth,
+      imageHeight: project.imageHeight,
     });
 
     setActiveId(null);
     onClose();
 
     if (pathname !== project.href) {
-      router.push(project.href);
+      router.push(project.href, { scroll: false });
     }
   };
 
