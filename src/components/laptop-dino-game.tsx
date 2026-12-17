@@ -103,11 +103,11 @@ function drawDino(
   // Neck + rounded-block head
   ctx.fillRect(x + 15, topY + 2, 19, 14);
   ctx.fillRect(x + 17, topY, 15, 3);
-  // Jaw cutout under snout
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x + 27, topY + 11, 7, 3);
+  // Jaw cutout under snout reveals screen background cleanly
+  ctx.clearRect(x + 27, topY + 11, 7, 3);
 
   // Eye (white square normally; open cross look on collision)
+  ctx.fillStyle = "#ffffff";
   if (isDead) {
     ctx.fillRect(x + 20, topY + 4, 5, 5);
     ctx.fillStyle = "#000000";
@@ -370,9 +370,8 @@ export function LaptopDinoGame() {
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    // Pure white screen background
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    // Transparent canvas so the laptop display shows exact CSS var(--paper) background
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
     // Crisp monochrome ground baseline + scrolling dashes
     ctx.strokeStyle = "#000000";
