@@ -13,7 +13,7 @@ export default function HomePage() {
         <section className="device-hero" aria-label="Portfolio devices">
           <DeviceShowcaseMotion>
             <figure className="laptop-device" role="group" aria-label="Laptop showing playable monochrome endless runner game">
-              <Image src="/images/laptop-device-mono.png" alt="" width={1672} height={941} priority />
+              <Image src="/images/laptop-device-orange-violet.png" alt="" width={1672} height={941} priority />
               <LaptopDinoGame />
             </figure>
 
