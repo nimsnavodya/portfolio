@@ -437,6 +437,40 @@ export function InteractivePhone() {
           <span className="phone-btn-vol-down" aria-hidden="true" />
           <span className="phone-btn-power" aria-hidden="true" />
 
+          <svg
+            className="phone-sketch-frame"
+            viewBox="0 0 226 486"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {/* Subtle hand-sketched companion passes along straight spans (corners follow CSS radius at all widths) */}
+            <path
+              d="M 48 1.6 Q 113 0.4 178 1.6 M 48 484.4 Q 113 485.4 178 484.4"
+              fill="none"
+              stroke="#3a3e47"
+              strokeWidth="0.9"
+              strokeOpacity="0.45"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 1.6 52 Q 0.4 243 1.6 434 M 224.4 52 Q 225.4 243 224.4 434"
+              fill="none"
+              stroke="#3a3e47"
+              strokeWidth="0.9"
+              strokeOpacity="0.45"
+              strokeLinecap="round"
+            />
+            {/* Delicate side antenna ticks along the 3D rail */}
+            <path
+              d="M 225 56 L 230 56.6 M 225 430 L 230 429.4"
+              fill="none"
+              stroke="#181a1f"
+              strokeWidth="1.2"
+              strokeOpacity="0.72"
+              strokeLinecap="round"
+            />
+          </svg>
+
           <div className="phone-screen">
             <div className="phone-notch" aria-hidden="true">
               <span className="phone-camera-lens" />
