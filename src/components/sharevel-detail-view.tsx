@@ -505,11 +505,9 @@ export function SharevelDetailView() {
               alt="Sharevel 3D illustration showing three friends splitting and offsetting coins around a shared table"
               width={1672}
               height={941}
-              quality={95}
+              quality={85}
               preload
-              loading="eager"
               decoding="sync"
-              fetchPriority="high"
               sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
               className="project-case-hero-img is-artwork"
             />
@@ -563,7 +561,8 @@ export function SharevelDetailView() {
                         alt={item.alt}
                         width={item.width}
                         height={item.height}
-                        unoptimized
+                        quality={85}
+                        sizes="(max-width: 760px) calc(100vw - 48px), 300px"
                         className="project-case-gallery-img"
                       />
                     </span>
@@ -659,8 +658,9 @@ export function SharevelDetailView() {
                                 alt={item.alt}
                                 width={item.width}
                                 height={item.height}
-                                loading="eager"
-                                unoptimized
+                                quality={85}
+                                loading="lazy"
+                                sizes="(max-width: 760px) 44vw, 240px"
                                 className="project-case-gallery-img"
                               />
                             </span>
@@ -727,9 +727,10 @@ export function SharevelDetailView() {
                 alt={activeLightboxScreen.alt}
                 width={activeLightboxScreen.width}
                 height={activeLightboxScreen.height}
-                unoptimized
+                quality={85}
+                loading="eager"
+                sizes="(max-width: 760px) 92vw, 480px"
                 className="project-case-lightbox-img"
-                priority
               />
               <figcaption className="project-case-lightbox-caption">
                 {activeLightboxScreen.caption}

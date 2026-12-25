@@ -141,7 +141,7 @@ export function ProjectTransitionProvider({ children }: { children: React.ReactN
               alt={transition.imageAlt}
               width={transition.imageWidth}
               height={transition.imageHeight}
-              quality={95}
+              quality={85}
               loading="eager"
               decoding="sync"
               sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"

@@ -78,10 +78,7 @@ export function HomeAuraCareShowcase() {
                 alt={AURACARE_IMAGE_ALT}
                 width={AURACARE_IMAGE_WIDTH}
                 height={AURACARE_IMAGE_HEIGHT}
-                quality={95}
-                preload
-                loading="eager"
-                fetchPriority="high"
+                quality={85}
                 sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
                 className="home-project-hero-img"
               />

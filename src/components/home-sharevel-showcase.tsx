@@ -78,8 +78,7 @@ export function HomeSharevelShowcase() {
                 alt={SHAREVEL_IMAGE_ALT}
                 width={SHAREVEL_IMAGE_WIDTH}
                 height={SHAREVEL_IMAGE_HEIGHT}
-                quality={95}
-                loading="eager"
+                quality={85}
                 sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
                 className="home-project-hero-img is-artwork"
               />

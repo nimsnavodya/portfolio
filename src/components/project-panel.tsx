@@ -163,26 +163,28 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
             ref={previewFrameRef}
             className={`project-preview-frame${isFullBleed ? " is-full-bleed" : ""}`}
           >
-            <Image
-              src={previewProject.imageSrc}
-              alt={previewProject.imageAlt}
-              width={previewProject.imageWidth}
-              height={previewProject.imageHeight}
-              quality={95}
-              loading="eager"
-              sizes={
-                isFullBleed
-                  ? "100vw"
-                  : "(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
-              }
-              className={`project-preview-img${
-                isFullBleed
-                  ? " is-full-bleed"
-                  : previewProject.id === "sharevel"
-                    ? " is-artwork"
-                    : ""
-              }`}
-            />
+            {(open || isHandoffHold) && (
+              <Image
+                src={previewProject.imageSrc}
+                alt={previewProject.imageAlt}
+                width={previewProject.imageWidth}
+                height={previewProject.imageHeight}
+                quality={85}
+                loading="eager"
+                sizes={
+                  isFullBleed
+                    ? "100vw"
+                    : "(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
+                }
+                className={`project-preview-img${
+                  isFullBleed
+                    ? " is-full-bleed"
+                    : previewProject.id === "sharevel"
+                      ? " is-artwork"
+                      : ""
+                }`}
+              />
+            )}
           </figure>
         </div>
       </div>

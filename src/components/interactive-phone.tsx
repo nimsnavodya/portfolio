@@ -459,11 +459,10 @@ export function InteractivePhone() {
                 alt="Mobile profile screen for Nimsara Weerasinghe showing profile, About me, Education, and Focus"
                 width={856}
                 height={1896}
-                quality={95}
-                preload
+                quality={85}
                 loading="eager"
                 fetchPriority="high"
-                sizes="(max-width: 760px) 320px, 440px"
+                sizes="(max-width: 760px) 170px, 230px"
                 className="phone-screen-image"
                 draggable={false}
               />
@@ -512,8 +511,10 @@ export function InteractivePhone() {
           alt=""
           width={716}
           height={1384}
-          quality={95}
-          priority
+          quality={85}
+          sizes="(max-width: 760px) 190px, 268px"
+          loading="eager"
+          fetchPriority="high"
           className="phone-frame-image"
           draggable={false}
         />
@@ -566,6 +567,8 @@ export function InteractivePhone() {
                     alt="Nimsara Weerasinghe"
                     width={160}
                     height={160}
+                    quality={85}
+                    sizes="68px"
                     className="phone-profile-avatar-img"
                   />
                 </div>

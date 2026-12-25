@@ -17,7 +17,15 @@ export default function HomePage() {
         <section className="device-hero" aria-label="Portfolio devices">
           <DeviceShowcaseMotion>
             <figure className="laptop-device" role="group" aria-label="Orange laptop showing Square-to-Wheel animation">
-              <Image src="/images/laptop-device-orange.png" alt="" width={1384} height={904} quality={95} priority />
+              <Image
+                src="/images/laptop-device-orange.png"
+                alt=""
+                width={1384}
+                height={904}
+                quality={85}
+                sizes="(max-width: 1120px) 84vw, 900px"
+                preload
+              />
               <LaptopSquareToWheel />
             </figure>
 

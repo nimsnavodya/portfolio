@@ -300,11 +300,9 @@ export function AuraCareDetailView() {
               alt="AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS"
               width={3344}
               height={1882}
-              quality={95}
+              quality={85}
               preload
-              loading="eager"
               decoding="sync"
-              fetchPriority="high"
               sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
               className="project-case-hero-img"
             />
@@ -363,7 +361,8 @@ export function AuraCareDetailView() {
                         alt={screen.alt}
                         width={screen.width}
                         height={screen.height}
-                        unoptimized
+                        quality={85}
+                        sizes="(max-width: 760px) calc(100vw - 48px), 300px"
                         className="project-case-gallery-img"
                       />
                     </span>
@@ -428,9 +427,10 @@ export function AuraCareDetailView() {
                 alt={activeScreen.alt}
                 width={activeScreen.width}
                 height={activeScreen.height}
-                unoptimized
+                quality={85}
+                loading="eager"
+                sizes="(max-width: 760px) 92vw, 440px"
                 className="project-case-lightbox-img"
-                priority
               />
               <figcaption className="project-case-lightbox-caption">{activeScreen.caption}</figcaption>
             </figure>
