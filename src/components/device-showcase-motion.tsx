@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const SMOOTHING = 0.1;
 const MOBILE_BREAKPOINT = 760;
-const LAPTOP_VISIBLE_RIGHT_RATIO = 0.902;
+const LAPTOP_VISIBLE_RIGHT_RATIO = 0.9819;
 const DEVICE_TEXT_GAP = 5;
 const REVEAL_START_GAP_RATIO = 0.37;
 
@@ -62,9 +62,11 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         }))
       : [];
     const bioBackdrop = document.querySelector<HTMLElement>(".home-bio-backdrop");
+    const contactBackdrop = document.querySelector<HTMLElement>(".home-contact-backdrop");
     const bioAbout = document.querySelector<HTMLElement>(".home-bio-about");
     const bioAboutInner = bioAbout?.querySelector<HTMLElement>(".home-bio-inner") ?? null;
     const homeContact = document.querySelector<HTMLElement>(".home-contact-section");
+    const homeContactInner = homeContact?.querySelector<HTMLElement>(".home-contact-inner") ?? null;
     const lastProject = projectSections[projectSections.length - 1] ?? null;
     const lastProjectCopy = lastProject?.section.querySelector<HTMLElement>(".home-project-copy") ?? null;
     if (!stage || !track || !laptop || !phone) return;
@@ -117,7 +119,9 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       laptop.style.pointerEvents = "";
       phone.style.pointerEvents = "";
       bioBackdrop?.style.removeProperty("--bio-about-opacity");
+      contactBackdrop?.style.removeProperty("--contact-bg-opacity");
       bioAboutInner?.style.removeProperty("--bio-about-opacity");
+      homeContactInner?.style.removeProperty("--contact-content-opacity");
       lastProjectCopy?.style.removeProperty("opacity");
       if (bioAbout) {
         const rect = bioAbout.getBoundingClientRect();
@@ -175,6 +179,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     let currentAboutReveal = 0;
     let directAboutProgress = 0;
     let directExitProgress = 0;
+    let directContactProgress = 0;
     const directProjectScaleProgresses = projectSections.map(() => 0);
     let laptopTravel = 0;
     let phoneTravel = 0;
@@ -232,6 +237,8 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
 
     const applyDeviceTransforms = () => {
       const easedExit = directExitProgress * directExitProgress * (3 - 2 * directExitProgress);
+      const easedContact =
+        directContactProgress * directContactProgress * (3 - 2 * directContactProgress);
       laptop.style.setProperty(
         "--scroll-x",
         `${(-(laptopTravel * currentProgress + laptopExitExtra * easedExit)).toFixed(1)}px`,
@@ -244,11 +251,13 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       laptop.style.pointerEvents = exiting ? "none" : "";
       phone.style.pointerEvents = exiting ? "none" : "";
       bioBackdrop?.style.setProperty("--bio-about-opacity", easedExit.toFixed(4));
-      bioAboutInner?.style.setProperty("--bio-about-opacity", easedExit.toFixed(4));
+      contactBackdrop?.style.setProperty("--contact-bg-opacity", easedContact.toFixed(4));
+      const aboutContentOpacity = easedExit * (1 - clamp((easedContact - 0.25) / 0.55));
+      bioAboutInner?.style.setProperty("--bio-about-opacity", aboutContentOpacity.toFixed(4));
+      homeContactInner?.style.setProperty("--contact-content-opacity", easedContact.toFixed(4));
       const copyOpacity = 1 - clamp((easedExit - 0.3) / 0.5);
       lastProjectCopy?.style.setProperty("opacity", copyOpacity.toFixed(4));
-      const contactAtHeader = Boolean(homeContact && homeContact.getBoundingClientRect().top <= 48);
-      if (easedExit >= 0.45 && !contactAtHeader) {
+      if (easedExit >= 0.45 && easedContact < 0.45) {
         document.documentElement.dataset.headerTone = "light";
       } else {
         delete document.documentElement.dataset.headerTone;
@@ -370,6 +379,14 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       } else {
         directExitProgress = 0;
       }
+
+      if (homeContact) {
+        const contactTop = getLayoutRectInViewport(homeContact).top;
+        const contactDistance = Math.max(1, viewportHeight * 0.65);
+        directContactProgress = clamp((viewportHeight - contactTop) / contactDistance);
+      } else {
+        directContactProgress = 0;
+      }
     };
 
     const render = () => {
@@ -387,15 +404,21 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
 
     const update = () => {
       if (!visible && initialized) {
+        const prevExit = directExitProgress;
+        const prevContact = directContactProgress;
+        const viewportHeight = Math.max(1, window.innerHeight);
         if (bioAbout) {
-          const prevExit = directExitProgress;
-          const viewportHeight = Math.max(1, window.innerHeight);
           const bioAboutTop = getLayoutRectInViewport(bioAbout).top;
           const exitDistance = Math.max(1, viewportHeight * 0.65);
           directExitProgress = clamp((viewportHeight - bioAboutTop) / exitDistance);
-          if (directExitProgress !== prevExit) {
-            applyDeviceTransforms();
-          }
+        }
+        if (homeContact) {
+          const contactTop = getLayoutRectInViewport(homeContact).top;
+          const contactDistance = Math.max(1, viewportHeight * 0.65);
+          directContactProgress = clamp((viewportHeight - contactTop) / contactDistance);
+        }
+        if (directExitProgress !== prevExit || directContactProgress !== prevContact) {
+          applyDeviceTransforms();
         }
         return;
       }
@@ -417,10 +440,11 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       phone.style.setProperty("--scroll-x", "0px");
 
       const laptopBounds = laptop.getBoundingClientRect();
-      const phoneBounds = phone.getBoundingClientRect();
+      const phoneChassis = phone.querySelector<HTMLElement>(".phone-chassis");
+      const phoneBodyBounds = (phoneChassis ?? phone).getBoundingClientRect();
       laptopTravel =
         Math.max(0, laptopBounds.left + laptopBounds.width / 2 + Math.min(48, window.innerWidth * 0.035)) + 110;
-      phoneTravel = Math.max(0, window.innerWidth - 34 - phoneBounds.right);
+      phoneTravel = Math.max(0, window.innerWidth - 34 - phoneBodyBounds.right);
 
       const layoutWidth = document.documentElement.clientWidth || window.innerWidth;
       const laptopImg = laptop.querySelector<HTMLElement>("img");
@@ -429,8 +453,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         ? laptopImgBounds.left + laptopImgBounds.width * LAPTOP_VISIBLE_RIGHT_RATIO
         : laptopBounds.right;
 
-      const phoneChassis = phone.querySelector<HTMLElement>(".phone-chassis");
-      phoneVisualLeftAtRest = (phoneChassis ?? phone).getBoundingClientRect().left;
+      phoneVisualLeftAtRest = phoneBodyBounds.left;
 
       const laptopFullRightAtSettled = Math.max(0, (laptopImgBounds?.right ?? laptopBounds.right) - laptopTravel);
       const phoneFullLeftAtSettled = Math.min(layoutWidth, phoneVisualLeftAtRest + phoneTravel);
@@ -582,7 +605,9 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       laptop.style.pointerEvents = "";
       phone.style.pointerEvents = "";
       bioBackdrop?.style.removeProperty("--bio-about-opacity");
+      contactBackdrop?.style.removeProperty("--contact-bg-opacity");
       bioAboutInner?.style.removeProperty("--bio-about-opacity");
+      homeContactInner?.style.removeProperty("--contact-content-opacity");
       lastProjectCopy?.style.removeProperty("opacity");
       delete document.documentElement.dataset.headerTone;
       if (frame) window.cancelAnimationFrame(frame);

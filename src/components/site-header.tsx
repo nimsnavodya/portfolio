@@ -8,7 +8,7 @@ import { ProjectPanel } from "@/components/project-panel";
 const links = [
   { href: "/", label: "Home" },
   { href: "/#about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 const TOP_ICON_THRESHOLD = 200;
@@ -21,16 +21,20 @@ export function SiteHeader() {
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [controlsHidden, setControlsHidden] = useState(false);
   const [menuAsLabel, setMenuAsLabel] = useState(false);
-  const [aboutActive, setAboutActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<"home" | "about" | "contact">("home");
   const projectButtonRef = useRef<HTMLButtonElement | null>(null);
-  const pendingAboutScrollRef = useRef(false);
+  const pendingSectionRef = useRef<"about" | "contact" | null>(null);
   const closeProjects = useCallback(() => setProjectsOpen(false), []);
 
-  const scrollToAboutSection = useCallback(() => {
-    const target = document.getElementById("about");
+  const scrollToHomeSection = useCallback((sectionId: "about" | "contact") => {
+    const target = document.getElementById(sectionId);
     if (!target) return false;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const targetTop = target.getBoundingClientRect().top + window.scrollY;
+    const headerHeight =
+      sectionId === "contact"
+        ? (document.querySelector<HTMLElement>(".site-header")?.getBoundingClientRect().height ?? 0)
+        : 0;
+    const targetTop = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight);
     window.scrollTo({ top: targetTop, behavior: prefersReduced ? "auto" : "smooth" });
     return true;
   }, []);
@@ -83,8 +87,15 @@ export function SiteHeader() {
       }
 
       lastScrollY = currentScrollY;
+      const contactEl = document.getElementById("contact");
       const aboutEl = document.getElementById("about");
-      setAboutActive(Boolean(aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45));
+      if (contactEl && contactEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+        setActiveSection("contact");
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+        setActiveSection("about");
+      } else {
+        setActiveSection("home");
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -102,19 +113,26 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    if (!pendingAboutScrollRef.current && window.location.hash !== "#about") return;
-    pendingAboutScrollRef.current = false;
+    const hashSection =
+      window.location.hash === "#contact"
+        ? "contact"
+        : window.location.hash === "#about"
+          ? "about"
+          : null;
+    const sectionToScroll = pendingSectionRef.current ?? hashSection;
+    if (!sectionToScroll) return;
+    pendingSectionRef.current = null;
     let raf2 = 0;
     const raf1 = window.requestAnimationFrame(() => {
       raf2 = window.requestAnimationFrame(() => {
-        scrollToAboutSection();
+        scrollToHomeSection(sectionToScroll);
       });
     });
     return () => {
       window.cancelAnimationFrame(raf1);
       if (raf2) window.cancelAnimationFrame(raf2);
     };
-  }, [pathname, scrollToAboutSection]);
+  }, [pathname, scrollToHomeSection]);
 
   const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     setOpen(false);
@@ -123,15 +141,16 @@ export function SiteHeader() {
       return;
     }
 
-    if (href === "/#about") {
+    if (href === "/#about" || href === "/#contact") {
+      const sectionId = href === "/#contact" ? "contact" : "about";
       event.preventDefault();
       window.dispatchEvent(new CustomEvent("portfolio:phone-popout-close", { detail: { immediate: true } }));
       if (pathname === "/") {
-        window.history.replaceState(null, "", "/#about");
-        scrollToAboutSection();
+        window.history.replaceState(null, "", href);
+        scrollToHomeSection(sectionId);
       } else {
-        pendingAboutScrollRef.current = true;
-        router.push("/#about", { scroll: false });
+        pendingSectionRef.current = sectionId;
+        router.push(href, { scroll: false });
       }
       return;
     }
@@ -143,8 +162,6 @@ export function SiteHeader() {
       window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
     }
   };
-
-  const isAboutActive = pathname === "/" && aboutActive;
 
   return (
     <>
@@ -204,10 +221,12 @@ export function SiteHeader() {
             {links.map(({ href, label }) => {
               const active =
                 href === "/"
-                  ? pathname === "/" && !isAboutActive
+                  ? pathname === "/" && activeSection === "home"
                   : href === "/#about"
-                    ? isAboutActive
-                    : pathname === href || pathname.startsWith(href);
+                    ? pathname === "/" && activeSection === "about"
+                    : href === "/#contact"
+                      ? pathname === "/" && activeSection === "contact"
+                      : pathname === href || pathname.startsWith(href);
               return (
                 <Link
                   key={href}

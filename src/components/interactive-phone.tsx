@@ -164,6 +164,7 @@ export function InteractivePhone() {
   const isHomepage = pathname === "/";
   const isTransitioning = transition !== null;
 
+  const figureRef = useRef<HTMLElement | null>(null);
   const chassisRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const cardLayerRef = useRef<HTMLDivElement | null>(null);
@@ -253,6 +254,22 @@ export function InteractivePhone() {
     },
     [cancelScheduledClose, updateGeometryFor],
   );
+
+  // Keep warped screen stage scaled to exact rendered purple phone width (716px source width).
+  useEffect(() => {
+    const figure = figureRef.current;
+    if (!figure) return;
+    const syncScale = () => {
+      const width = figure.getBoundingClientRect().width;
+      if (width > 0) {
+        figure.style.setProperty("--phone-scale", (width / 716).toFixed(6));
+      }
+    };
+    syncScale();
+    const ro = new ResizeObserver(syncScale);
+    ro.observe(figure);
+    return () => ro.disconnect();
+  }, []);
 
   // Listen to stationary clear-space scroll window updates, forced popout close, and keyboard Escape.
   useEffect(() => {
@@ -428,54 +445,14 @@ export function InteractivePhone() {
   return (
     <>
       <figure
+        ref={figureRef}
         className={`phone-device${isEnabled ? " is-popout-ready" : ""}`}
         aria-label="Mobile profile preview on a smartphone"
       >
-        <div ref={chassisRef} className="phone-chassis">
-          <span className="phone-btn-silent" aria-hidden="true" />
-          <span className="phone-btn-vol-up" aria-hidden="true" />
-          <span className="phone-btn-vol-down" aria-hidden="true" />
-          <span className="phone-btn-power" aria-hidden="true" />
+        <div ref={chassisRef} className="phone-chassis" aria-hidden="true" />
 
-          <svg
-            className="phone-sketch-frame"
-            viewBox="0 0 226 486"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {/* Subtle hand-sketched companion passes along straight spans (corners follow CSS radius at all widths) */}
-            <path
-              d="M 48 1.6 Q 113 0.4 178 1.6 M 48 484.4 Q 113 485.4 178 484.4"
-              fill="none"
-              stroke="#3a3e47"
-              strokeWidth="0.9"
-              strokeOpacity="0.45"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 1.6 52 Q 0.4 243 1.6 434 M 224.4 52 Q 225.4 243 224.4 434"
-              fill="none"
-              stroke="#3a3e47"
-              strokeWidth="0.9"
-              strokeOpacity="0.45"
-              strokeLinecap="round"
-            />
-            {/* Delicate side antenna ticks along the 3D rail */}
-            <path
-              d="M 225 56 L 230 56.6 M 225 430 L 230 429.4"
-              fill="none"
-              stroke="#181a1f"
-              strokeWidth="1.2"
-              strokeOpacity="0.72"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <div className="phone-screen">
-            <div className="phone-notch" aria-hidden="true">
-              <span className="phone-camera-lens" />
-            </div>
-
+        <div className="phone-screen-stage">
+          <div className="phone-screen-warp">
             <div className="phone-screen-static">
               <Image
                 src="/images/phone-profile-screen.png"
@@ -527,10 +504,19 @@ export function InteractivePhone() {
                 );
               })}
             </div>
-
-            <div className="phone-home-indicator" aria-hidden="true" />
           </div>
         </div>
+
+        <Image
+          src="/images/phone-device-purple.png"
+          alt=""
+          width={716}
+          height={1384}
+          quality={95}
+          priority
+          className="phone-frame-image"
+          draggable={false}
+        />
       </figure>
 
       {canRenderPopouts &&

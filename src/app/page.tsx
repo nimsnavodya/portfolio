@@ -16,7 +16,7 @@ export default function HomePage() {
         <section className="device-hero" aria-label="Portfolio devices">
           <DeviceShowcaseMotion>
             <figure className="laptop-device" role="group" aria-label="Laptop showing playable monochrome endless runner game">
-              <Image src="/images/laptop-device-sketch.png" alt="" width={1672} height={941} quality={95} priority />
+              <Image src="/images/laptop-device-orange.png" alt="" width={1384} height={904} quality={95} priority />
               <LaptopDinoGame />
             </figure>
 
@@ -38,6 +38,7 @@ export default function HomePage() {
 
         <div className="home-projects-about-band">
           <div className="home-bio-backdrop" aria-hidden="true" />
+          <div className="home-contact-backdrop" aria-hidden="true" />
           <HomeAuraCareShowcase />
 
           <HomeSharevelShowcase />
