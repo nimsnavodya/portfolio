@@ -28,15 +28,33 @@ button { font: inherit; }
 .site-header { position: sticky; top: 0; z-index: 20; background: transparent; backdrop-filter: none; }
 .device-scroll-track { position: relative; overflow-x: clip; }
 .device-hero { position: sticky; top: 78px; z-index: 2; height: calc(100svh - 78px); min-height: 420px; overflow-x: clip; display: grid; place-items: center; padding: 18px 24px 52px; pointer-events: none; }
+.hero-scroll-hint { position: absolute; left: 50%; bottom: clamp(14px, 2.4vh, 26px); z-index: 3; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink); pointer-events: none; user-select: none; transform: translateX(-50%); opacity: 1; visibility: visible; transition: opacity 320ms ease, transform 320ms ease, visibility 0s linear 0s; }
+.hero-scroll-hint.is-hidden { opacity: 0; visibility: hidden; transform: translateX(-50%) translateY(6px); transition: opacity 320ms ease, transform 320ms ease, visibility 0s linear 320ms; }
+.hero-scroll-mouse { display: block; width: 20px; height: 32px; }
+.hero-scroll-wheel { transform-box: fill-box; transform-origin: center; animation: hero-scroll-wheel 1.9s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+.hero-scroll-label { font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0.28em; padding-left: 0.28em; color: var(--ink); }
+@keyframes hero-scroll-wheel {
+  0% { transform: translateY(0px); opacity: 0; }
+  16% { transform: translateY(0px); opacity: 1; }
+  68% { transform: translateY(10px); opacity: 0.9; }
+  86%, 100% { transform: translateY(12px); opacity: 0; }
+}
+@media (max-width: 760px) {
+  .hero-scroll-hint { bottom: clamp(20px, 4vh, 36px); gap: 7px; }
+}
+@media (max-height: 750px) and (min-width: 761px) {
+  .hero-scroll-hint { bottom: 10px; gap: 4px; }
+  .hero-scroll-mouse { width: 18px; height: 28px; }
+  .hero-scroll-label { font-size: 10px; }
+}
 .device-stage { position: relative; width: min(1120px, 100%); height: min(690px, calc(100svh - 150px)); min-height: 420px; pointer-events: none; }
 .laptop-device { position: absolute; z-index: 1; top: 49%; left: 1%; width: min(84%, 900px); aspect-ratio: 1384 / 904; margin: 0; isolation: isolate; pointer-events: auto; transform: translate3d(var(--scroll-x, 0px), -50%, 0); }
 .laptop-device > img { position: relative; z-index: 2; display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
-/* Monochrome data endless runner inside the calibrated orange laptop display (1384x904). */
+/* Minimalist monochrome Square-to-Wheel Canvas animation inside the calibrated orange laptop display (1384x904). */
 .laptop-screen-layer { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
-.laptop-screen { position: absolute; left: 10.910%; top: 3.650%; width: 78.179%; height: 72.124%; overflow: hidden; border-radius: 14px 14px 3px 3px; background: var(--paper); color: #000000; pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; }
-.dino-screen { background: var(--paper); color: #000000; cursor: pointer; outline: none; }
-.dino-screen:focus-visible { box-shadow: inset 0 0 0 2px #000000; }
-.dino-canvas { display: block; width: 100%; height: 100%; }
+.laptop-screen { position: absolute; left: 10.910%; top: 3.650%; width: 78.179%; height: 72.124%; overflow: hidden; border-radius: 2.2% 2.2% 0.5% 0.5% / 3.6% 3.6% 0.8% 0.8%; background: #ffffff; pointer-events: none; user-select: none; }
+.s2w-laptop-screen { background: #ffffff; }
+.s2w-screen-iframe { display: block; width: 100%; height: 100%; border: 0; background: #ffffff; pointer-events: none; }
 .laptop-bezel { position: relative; padding: 13px 13px 15px; border-radius: 17px 17px 8px 8px; background: linear-gradient(145deg, #303331, #111312 48%, #282a29); box-shadow: inset 0 1px 1px #ffffff47, inset 0 -2px 3px #0008; }
 .laptop-camera { position: absolute; z-index: 2; top: 5px; left: 50%; width: 4px; height: 4px; border-radius: 50%; background: #090a09; box-shadow: 0 0 0 1px #555; transform: translateX(-50%); }
 .laptop-display { aspect-ratio: 1.62; overflow: hidden; border-radius: 7px; background: var(--paper); }
@@ -588,6 +606,7 @@ body:has([data-colored-bg="true"]) .nav-link.active { color: #f3f6f8; }
   .home-bio-animate-heading,
   .home-bio-animate-statement,
   .home-bio-animate-columns { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .hero-scroll-wheel { animation: none !important; transform: none !important; opacity: 1 !important; }
   .project-case-gallery-trigger, .project-case-gallery-img { transition: none; transform: none; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

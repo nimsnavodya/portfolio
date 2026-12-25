@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { PORTFOLIO_PROJECTS, formatProjectCount } from "@/data/projects";
+
+const TOTAL_PROJECTS = PORTFOLIO_PROJECTS.length;
+const FORMATTED_TOTAL_PROJECTS = formatProjectCount(TOTAL_PROJECTS);
 
 type StatItem =
   | {
@@ -39,10 +43,10 @@ const STAT_ITEMS: StatItem[] = [
   {
     id: "projects",
     kind: "padded",
-    target: 4,
-    sizerText: "00",
-    finalText: "04",
-    description: "Projects",
+    target: TOTAL_PROJECTS,
+    sizerText: "0".repeat(Math.max(2, FORMATTED_TOTAL_PROJECTS.length)),
+    finalText: FORMATTED_TOTAL_PROJECTS,
+    description: "Total Projects",
   },
   {
     id: "focus",
@@ -96,7 +100,7 @@ function randomUppercaseWord(length: number): string {
 
 function initialResetText(item: StatItem): string {
   if (item.kind === "ordinal") return "0th";
-  if (item.kind === "padded") return "00";
+  if (item.kind === "padded") return "0".repeat(item.sizerText.length);
   return randomUppercaseWord(item.finalText.length);
 }
 
@@ -168,7 +172,7 @@ export function AboutStatsGrid() {
             el.textContent = formatOrdinal(current);
           } else if (item.kind === "padded") {
             const current = Math.min(item.target, Math.floor(progress * item.target));
-            el.textContent = String(current).padStart(2, "0");
+            el.textContent = String(current).padStart(item.sizerText.length, "0");
           } else if (shouldScramble) {
             const resolvedCount = Math.floor(progress * item.finalText.length);
             let output = "";

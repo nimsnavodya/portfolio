@@ -5,47 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useProjectTransition } from "@/components/project-transition-context";
-
-type ProjectItem = {
-  id: string;
-  title: string;
-  subtitle: string;
-  href: string;
-  imageSrc: string;
-  imageAlt: string;
-  imageWidth: number;
-  imageHeight: number;
-  fullBleedPreview?: boolean;
-};
+import { FEATURED_PANEL_PROJECTS, type FeaturedPanelProject } from "@/data/projects";
 
 const FULL_BLEED_FOCAL_X = 0.4;
 const FULL_BLEED_FOCAL_Y = 0.1;
-
-const PROJECTS: ProjectItem[] = [
-  {
-    id: "auracare",
-    title: "AuraCare",
-    subtitle: "Healthcare mobile application",
-    href: "/work/auracare",
-    imageSrc: "/images/auracare-hero-transparent.png",
-    imageAlt:
-      "AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS",
-    imageWidth: 3344,
-    imageHeight: 1882,
-  },
-  {
-    id: "sharevel",
-    title: "Sharevel",
-    subtitle: "Group expense and shared-debt management app",
-    href: "/work/sharevel",
-    imageSrc: "/images/sharevel-hero.png",
-    imageAlt:
-      "Sharevel 3D illustration showing three friends splitting and offsetting coins around a shared table",
-    imageWidth: 1672,
-    imageHeight: 941,
-    fullBleedPreview: true,
-  },
-];
 
 type ProjectPanelProps = {
   open: boolean;
@@ -58,7 +21,7 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
   const pathname = usePathname();
   const { transition, startTransition } = useProjectTransition();
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [lastPreviewId, setLastPreviewId] = useState<string>(PROJECTS[0].id);
+  const [lastPreviewId, setLastPreviewId] = useState<string>(FEATURED_PANEL_PROJECTS[0]?.id ?? "");
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previewFrameRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
@@ -69,7 +32,8 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
   const isHandoffCut = isPanelTransition && transition.phase === "animating" && !open;
   const resolvedPreviewId =
     (isHandoffHold ? transition.projectId : null) ?? visibleActiveId ?? lastPreviewId;
-  const previewProject = PROJECTS.find((p) => p.id === resolvedPreviewId) ?? PROJECTS[0];
+  const previewProject =
+    FEATURED_PANEL_PROJECTS.find((p) => p.id === resolvedPreviewId) ?? FEATURED_PANEL_PROJECTS[0];
   const isFullBleed = Boolean(previewProject.fullBleedPreview);
   const isPreviewVisible = isHandoffHold || (open && visibleActiveId !== null && !isHandoffCut);
 
@@ -77,7 +41,7 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
     if (open) {
       wasOpenRef.current = true;
       window.dispatchEvent(new CustomEvent("portfolio:phone-popout-close", { detail: { immediate: false } }));
-      for (const project of PROJECTS) {
+      for (const project of FEATURED_PANEL_PROJECTS) {
         router.prefetch(project.href);
       }
 
@@ -116,7 +80,10 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
     setActiveId(id);
   };
 
-  const handleProjectClick = (event: React.MouseEvent<HTMLAnchorElement>, project: ProjectItem) => {
+  const handleProjectClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    project: FeaturedPanelProject,
+  ) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
     }
@@ -262,7 +229,7 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
 
         <nav className="project-panel-nav" aria-label="Projects">
           <ul className="project-panel-list">
-            {PROJECTS.map((project) => {
+            {FEATURED_PANEL_PROJECTS.map((project) => {
               const isActive = visibleActiveId === project.id;
               return (
                 <li key={project.id} className="project-panel-list-item">

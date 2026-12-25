@@ -1,12 +1,13 @@
 import Image from "next/image";
 import { AboutStatsGrid } from "@/components/about-stats-grid";
 import { DeviceShowcaseMotion } from "@/components/device-showcase-motion";
+import { HeroScrollHint } from "@/components/hero-scroll-hint";
 import { HomeAboutSection } from "@/components/home-about-section";
 import { HomeAuraCareShowcase } from "@/components/home-auracare-showcase";
 import { HomeContactSection } from "@/components/home-contact-section";
 import { HomeSharevelShowcase } from "@/components/home-sharevel-showcase";
 import { InteractivePhone } from "@/components/interactive-phone";
-import { LaptopDinoGame } from "@/components/laptop-dino-game";
+import { LaptopSquareToWheel } from "@/components/laptop-square-to-wheel";
 
 export default function HomePage() {
   return (
@@ -15,13 +16,14 @@ export default function HomePage() {
       <div className="device-scroll-track">
         <section className="device-hero" aria-label="Portfolio devices">
           <DeviceShowcaseMotion>
-            <figure className="laptop-device" role="group" aria-label="Laptop showing playable monochrome endless runner game">
+            <figure className="laptop-device" role="group" aria-label="Orange laptop showing Square-to-Wheel animation">
               <Image src="/images/laptop-device-orange.png" alt="" width={1384} height={904} quality={95} priority />
-              <LaptopDinoGame />
+              <LaptopSquareToWheel />
             </figure>
 
             <InteractivePhone />
           </DeviceShowcaseMotion>
+          <HeroScrollHint />
         </section>
 
         <section className="home-about-screen" aria-labelledby="home-about-title">

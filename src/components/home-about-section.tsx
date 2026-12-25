@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { FEATURED_PANEL_PROJECTS, PORTFOLIO_PROJECTS } from "@/data/projects";
 
 const skillGroups = [
   {
@@ -23,31 +24,6 @@ const skillGroups = [
       "Git & GitHub",
       "Android Studio",
     ],
-  },
-];
-
-const projectHighlights = [
-  {
-    title: "AuraCare",
-    href: "/work/auracare",
-    description:
-      "Capstone Flutter & Dart healthcare app featuring authentication, medical profiles, reminders, emergency support, and AI assistant chat.",
-  },
-  {
-    title: "Sharevel",
-    href: "/work/sharevel",
-    description:
-      "Solo Flutter & Firebase app for group expenses, balances, payment confirmations, and multi-member debt offsets.",
-  },
-  {
-    title: "Coconut Farm Management Platform",
-    description:
-      "Collaborative Next.js, Tailwind CSS, MongoDB, Cloudinary & Docker platform with QR tree tracking, daily field updates, role-based access, and real-time analytics.",
-  },
-  {
-    title: "Interactive Celebration Experience Platform",
-    description:
-      "Ongoing personal web project for creating shareable multi-scene digital celebrations with personalized messages, photos, animations, and music.",
   },
 ];
 
@@ -199,8 +175,8 @@ export function HomeAboutSection() {
               Projects
             </h3>
             <ul className="home-bio-list">
-              {projectHighlights.map((project) => (
-                <li key={project.title} className="home-bio-list-item">
+              {PORTFOLIO_PROJECTS.map((project) => (
+                <li key={project.id} className="home-bio-list-item">
                   <strong className="home-bio-item-title">
                     {project.href ? (
                       <Link href={project.href} className="home-bio-item-link">
@@ -215,12 +191,11 @@ export function HomeAboutSection() {
               ))}
             </ul>
             <div className="home-bio-pill-row" aria-label="Featured project links">
-              <Link href="/work/auracare" className="home-bio-pill is-link">
-                AuraCare
-              </Link>
-              <Link href="/work/sharevel" className="home-bio-pill is-link">
-                Sharevel
-              </Link>
+              {FEATURED_PANEL_PROJECTS.map((project) => (
+                <Link key={project.id} href={project.href} className="home-bio-pill is-link">
+                  {project.title}
+                </Link>
+              ))}
             </div>
           </section>
 
