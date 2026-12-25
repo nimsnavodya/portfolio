@@ -61,6 +61,12 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
           media: section.querySelector<HTMLElement>(".home-project-media"),
         }))
       : [];
+    const bioBackdrop = document.querySelector<HTMLElement>(".home-bio-backdrop");
+    const bioAbout = document.querySelector<HTMLElement>(".home-bio-about");
+    const bioAboutInner = bioAbout?.querySelector<HTMLElement>(".home-bio-inner") ?? null;
+    const homeContact = document.querySelector<HTMLElement>(".home-contact-section");
+    const lastProject = projectSections[projectSections.length - 1] ?? null;
+    const lastProjectCopy = lastProject?.section.querySelector<HTMLElement>(".home-project-copy") ?? null;
     if (!stage || !track || !laptop || !phone) return;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -108,6 +114,22 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       for (const item of projectSections) {
         item.section.style.setProperty("--project-scroll-scale", "1");
       }
+      laptop.style.pointerEvents = "";
+      phone.style.pointerEvents = "";
+      bioBackdrop?.style.removeProperty("--bio-about-opacity");
+      bioAboutInner?.style.removeProperty("--bio-about-opacity");
+      lastProjectCopy?.style.removeProperty("opacity");
+      if (bioAbout) {
+        const rect = bioAbout.getBoundingClientRect();
+        const contactAtHeader = Boolean(homeContact && homeContact.getBoundingClientRect().top <= 48);
+        if (rect.top <= 48 && rect.bottom > 48 && !contactAtHeader) {
+          document.documentElement.dataset.headerTone = "light";
+        } else {
+          delete document.documentElement.dataset.headerTone;
+        }
+      } else {
+        delete document.documentElement.dataset.headerTone;
+      }
       const phoneRect = phone.getBoundingClientRect();
       const visibleAtRest =
         phoneRect.width > 0 && phoneRect.bottom > 80 && phoneRect.top < window.innerHeight - 40;
@@ -141,6 +163,9 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       };
     }
 
+    let trackVisible = true;
+    let bioAboutVisible = false;
+    let contactVisible = false;
     let visible = true;
     let initialized = false;
     let frame = 0;
@@ -149,9 +174,12 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     let targetAboutReveal = 0;
     let currentAboutReveal = 0;
     let directAboutProgress = 0;
+    let directExitProgress = 0;
     const directProjectScaleProgresses = projectSections.map(() => 0);
     let laptopTravel = 0;
     let phoneTravel = 0;
+    let laptopExitExtra = 0;
+    let phoneExitExtra = 0;
     let laptopVisualRightAtRest = 0;
     let phoneVisualLeftAtRest = 0;
     let finalGap = 1;
@@ -202,6 +230,31 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       }
     };
 
+    const applyDeviceTransforms = () => {
+      const easedExit = directExitProgress * directExitProgress * (3 - 2 * directExitProgress);
+      laptop.style.setProperty(
+        "--scroll-x",
+        `${(-(laptopTravel * currentProgress + laptopExitExtra * easedExit)).toFixed(1)}px`,
+      );
+      phone.style.setProperty(
+        "--scroll-x",
+        `${(phoneTravel * currentProgress + phoneExitExtra * easedExit).toFixed(1)}px`,
+      );
+      const exiting = directExitProgress > 0.05;
+      laptop.style.pointerEvents = exiting ? "none" : "";
+      phone.style.pointerEvents = exiting ? "none" : "";
+      bioBackdrop?.style.setProperty("--bio-about-opacity", easedExit.toFixed(4));
+      bioAboutInner?.style.setProperty("--bio-about-opacity", easedExit.toFixed(4));
+      const copyOpacity = 1 - clamp((easedExit - 0.3) / 0.5);
+      lastProjectCopy?.style.setProperty("opacity", copyOpacity.toFixed(4));
+      const contactAtHeader = Boolean(homeContact && homeContact.getBoundingClientRect().top <= 48);
+      if (easedExit >= 0.45 && !contactAtHeader) {
+        document.documentElement.dataset.headerTone = "light";
+      } else {
+        delete document.documentElement.dataset.headerTone;
+      }
+    };
+
     const applyDirectScale = () => {
       about?.style.setProperty(
         "--about-text-scale",
@@ -213,11 +266,11 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
           (0.8 + 0.2 * directProjectScaleProgresses[i]).toFixed(4),
         );
       }
+      applyDeviceTransforms();
     };
 
     const applyStyles = () => {
-      laptop.style.setProperty("--scroll-x", `${(-laptopTravel * currentProgress).toFixed(1)}px`);
-      phone.style.setProperty("--scroll-x", `${(phoneTravel * currentProgress).toFixed(1)}px`);
+      applyDeviceTransforms();
 
       if (window.innerWidth > MOBILE_BREAKPOINT) {
         const liveLaptopRight = laptopVisualRightAtRest - laptopTravel * currentProgress;
@@ -309,6 +362,14 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
           directProjectScaleProgresses[i] = 1;
         }
       }
+
+      if (bioAbout) {
+        const bioAboutTop = getLayoutRectInViewport(bioAbout).top;
+        const exitDistance = Math.max(1, viewportHeight * 0.65);
+        directExitProgress = clamp((viewportHeight - bioAboutTop) / exitDistance);
+      } else {
+        directExitProgress = 0;
+      }
     };
 
     const render = () => {
@@ -325,7 +386,19 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     };
 
     const update = () => {
-      if (!visible && initialized) return;
+      if (!visible && initialized) {
+        if (bioAbout) {
+          const prevExit = directExitProgress;
+          const viewportHeight = Math.max(1, window.innerHeight);
+          const bioAboutTop = getLayoutRectInViewport(bioAbout).top;
+          const exitDistance = Math.max(1, viewportHeight * 0.65);
+          directExitProgress = clamp((viewportHeight - bioAboutTop) / exitDistance);
+          if (directExitProgress !== prevExit) {
+            applyDeviceTransforms();
+          }
+        }
+        return;
+      }
       computeTargets();
       if (!initialized) {
         initialized = true;
@@ -358,6 +431,11 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
 
       const phoneChassis = phone.querySelector<HTMLElement>(".phone-chassis");
       phoneVisualLeftAtRest = (phoneChassis ?? phone).getBoundingClientRect().left;
+
+      const laptopFullRightAtSettled = Math.max(0, (laptopImgBounds?.right ?? laptopBounds.right) - laptopTravel);
+      const phoneFullLeftAtSettled = Math.min(layoutWidth, phoneVisualLeftAtRest + phoneTravel);
+      laptopExitExtra = laptopFullRightAtSettled + 160;
+      phoneExitExtra = Math.max(0, layoutWidth - phoneFullLeftAtSettled) + 160;
 
       const laptopFinalRight = Math.max(0, laptopVisualRightAtRest - laptopTravel);
       const phoneFinalLeft = Math.min(layoutWidth, phoneVisualLeftAtRest + phoneTravel);
@@ -450,8 +528,13 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       update();
     };
 
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === track) trackVisible = entry.isIntersecting;
+        if (entry.target === bioAbout) bioAboutVisible = entry.isIntersecting;
+        if (entry.target === homeContact) contactVisible = entry.isIntersecting;
+      }
+      visible = trackVisible || bioAboutVisible || contactVisible;
       if (visible) update();
       else if (frame) {
         window.cancelAnimationFrame(frame);
@@ -459,6 +542,8 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       }
     });
     observer.observe(track);
+    if (bioAbout) observer.observe(bioAbout);
+    if (homeContact) observer.observe(homeContact);
 
     const resizeObserver = new ResizeObserver(() => measure());
     resizeObserver.observe(stage);
@@ -494,6 +579,12 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", measure);
       window.removeEventListener("portfolio:phone-popout-request", handlePopoutRequest);
       reducedMotionQuery.removeEventListener("change", handleMotionPreferenceChange);
+      laptop.style.pointerEvents = "";
+      phone.style.pointerEvents = "";
+      bioBackdrop?.style.removeProperty("--bio-about-opacity");
+      bioAboutInner?.style.removeProperty("--bio-about-opacity");
+      lastProjectCopy?.style.removeProperty("opacity");
+      delete document.documentElement.dataset.headerTone;
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);

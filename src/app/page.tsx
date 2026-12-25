@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { AboutStatsGrid } from "@/components/about-stats-grid";
 import { DeviceShowcaseMotion } from "@/components/device-showcase-motion";
+import { HomeAboutSection } from "@/components/home-about-section";
 import { HomeAuraCareShowcase } from "@/components/home-auracare-showcase";
+import { HomeContactSection } from "@/components/home-contact-section";
 import { HomeSharevelShowcase } from "@/components/home-sharevel-showcase";
 import { InteractivePhone } from "@/components/interactive-phone";
 import { LaptopDinoGame } from "@/components/laptop-dino-game";
@@ -34,9 +36,16 @@ export default function HomePage() {
 
         <div className="home-scroll-spacer" aria-hidden="true" />
 
-        <HomeAuraCareShowcase />
+        <div className="home-projects-about-band">
+          <div className="home-bio-backdrop" aria-hidden="true" />
+          <HomeAuraCareShowcase />
 
-        <HomeSharevelShowcase />
+          <HomeSharevelShowcase />
+
+          <HomeAboutSection />
+
+          <HomeContactSection />
+        </div>
       </div>
     </>
   );
