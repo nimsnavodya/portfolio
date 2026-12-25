@@ -2,6 +2,7 @@ import Image from "next/image";
 import { AboutStatsGrid } from "@/components/about-stats-grid";
 import { DeviceShowcaseMotion } from "@/components/device-showcase-motion";
 import { HomeAuraCareShowcase } from "@/components/home-auracare-showcase";
+import { HomeSharevelShowcase } from "@/components/home-sharevel-showcase";
 import { InteractivePhone } from "@/components/interactive-phone";
 import { LaptopDinoGame } from "@/components/laptop-dino-game";
 
@@ -34,6 +35,8 @@ export default function HomePage() {
         <div className="home-scroll-spacer" aria-hidden="true" />
 
         <HomeAuraCareShowcase />
+
+        <HomeSharevelShowcase />
       </div>
     </>
   );

@@ -15,7 +15,11 @@ type ProjectItem = {
   imageAlt: string;
   imageWidth: number;
   imageHeight: number;
+  fullBleedPreview?: boolean;
 };
+
+const FULL_BLEED_FOCAL_X = 0.4;
+const FULL_BLEED_FOCAL_Y = 0.1;
 
 const PROJECTS: ProjectItem[] = [
   {
@@ -28,6 +32,18 @@ const PROJECTS: ProjectItem[] = [
       "AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS",
     imageWidth: 3344,
     imageHeight: 1882,
+  },
+  {
+    id: "sharevel",
+    title: "Sharevel",
+    subtitle: "Group expense and shared-debt management app",
+    href: "/work/sharevel",
+    imageSrc: "/images/sharevel-hero.png",
+    imageAlt:
+      "Sharevel 3D illustration showing three friends splitting and offsetting coins around a shared table",
+    imageWidth: 1672,
+    imageHeight: 941,
+    fullBleedPreview: true,
   },
 ];
 
@@ -54,6 +70,7 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
   const resolvedPreviewId =
     (isHandoffHold ? transition.projectId : null) ?? visibleActiveId ?? lastPreviewId;
   const previewProject = PROJECTS.find((p) => p.id === resolvedPreviewId) ?? PROJECTS[0];
+  const isFullBleed = Boolean(previewProject.fullBleedPreview);
   const isPreviewVisible = isHandoffHold || (open && visibleActiveId !== null && !isHandoffCut);
 
   useEffect(() => {
@@ -127,17 +144,30 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
     const height = frameEl.offsetHeight || rect.height;
     const centerX = rect.left + rect.width / 2;
 
+    const imgRatio = project.imageWidth / project.imageHeight;
+    const boxRatio = width / height;
+    const renderedWidth = boxRatio < imgRatio ? height * imgRatio : width;
+    const renderedHeight = renderedWidth / imgRatio;
+    const fromRect = project.fullBleedPreview
+      ? {
+          left: rect.left + (width - renderedWidth) * FULL_BLEED_FOCAL_X,
+          top: rect.top + (height - renderedHeight) * FULL_BLEED_FOCAL_Y,
+          width: renderedWidth,
+          height: renderedHeight,
+        }
+      : {
+          left: centerX - width / 2,
+          top: rect.top,
+          width,
+          height,
+        };
+
     setLastPreviewId(project.id);
     startTransition({
       projectId: project.id,
       href: project.href,
       source: "panel",
-      fromRect: {
-        left: centerX - width / 2,
-        top: rect.top,
-        width,
-        height,
-      },
+      fromRect,
       imageSrc: project.imageSrc,
       imageAlt: project.imageAlt,
       imageWidth: project.imageWidth,
@@ -158,11 +188,14 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
       <div
         className={`project-preview-stage${isPreviewVisible ? " is-visible" : ""}${
           isHandoffHold ? " is-handoff-hold" : ""
-        }${isHandoffCut ? " is-handoff-cut" : ""}`}
+        }${isHandoffCut ? " is-handoff-cut" : ""}${isFullBleed ? " is-full-bleed" : ""}`}
         aria-hidden="true"
       >
-        <div className="project-preview-canvas">
-          <figure ref={previewFrameRef} className="project-preview-frame">
+        <div className={`project-preview-canvas${isFullBleed ? " is-full-bleed" : ""}`}>
+          <figure
+            ref={previewFrameRef}
+            className={`project-preview-frame${isFullBleed ? " is-full-bleed" : ""}`}
+          >
             <Image
               src={previewProject.imageSrc}
               alt={previewProject.imageAlt}
@@ -170,8 +203,18 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
               height={previewProject.imageHeight}
               quality={95}
               loading="eager"
-              sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
-              className="project-preview-img"
+              sizes={
+                isFullBleed
+                  ? "100vw"
+                  : "(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
+              }
+              className={`project-preview-img${
+                isFullBleed
+                  ? " is-full-bleed"
+                  : previewProject.id === "sharevel"
+                    ? " is-artwork"
+                    : ""
+              }`}
             />
           </figure>
         </div>

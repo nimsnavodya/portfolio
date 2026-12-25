@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useProjectTransition } from "@/components/project-transition-context";
+import { ProjectDetailsSection } from "@/components/project-details-section";
 
 const TRANSITION_DURATION_MS = 900;
 
@@ -373,33 +374,12 @@ export function AuraCareDetailView() {
             </div>
           </section>
 
-          <section className="project-case-meta" aria-label="Project details">
-            <div className="project-case-meta-item">
-              <span className="detail-label">Role</span>
-              <p>Collaborative project</p>
-            </div>
-            <div className="project-case-meta-item">
-              <span className="detail-label">Technologies</span>
-              <p>Flutter, Dart</p>
-            </div>
-            <div className="project-case-meta-item">
-              <span className="detail-label">Key features</span>
-              <p>Health dashboard, Doctor directory, Reminders, Aura assistant chat, Emergency SOS</p>
-            </div>
-            <div className="project-case-meta-item">
-              <span className="detail-label">GitHub repository</span>
-              <p>
-                <a
-                  className="project-case-meta-link"
-                  href="https://github.com/nimsnavodya/AuraCare-App"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View on GitHub
-                </a>
-              </p>
-            </div>
-          </section>
+          <ProjectDetailsSection
+            role="Collaborative project"
+            technologies="Flutter, Dart"
+            keyFeatures="Health dashboard, Doctor directory, Reminders, Aura assistant chat, Emergency SOS"
+            repositoryUrl="https://github.com/nimsnavodya/AuraCare-App"
+          />
 
           <section className="project-case-features" aria-labelledby="auracare-features-heading">
             <p className="eyebrow" id="auracare-features-heading">

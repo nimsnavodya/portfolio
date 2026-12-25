@@ -55,8 +55,12 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     const aboutInner = about?.querySelector<HTMLElement>(".home-about-inner");
     const aboutIntro = about?.querySelector<HTMLElement>(".home-about-intro");
     const aboutGrid = about?.querySelector<HTMLElement>(".home-about-grid");
-    const project = track?.querySelector<HTMLElement>(".home-project-showcase");
-    const projectMedia = project?.querySelector<HTMLElement>(".home-project-media");
+    const projectSections = track
+      ? Array.from(track.querySelectorAll<HTMLElement>(".home-project-showcase")).map((section) => ({
+          section,
+          media: section.querySelector<HTMLElement>(".home-project-media"),
+        }))
+      : [];
     if (!stage || !track || !laptop || !phone) return;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -101,7 +105,9 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       about?.style.removeProperty("--about-title-offset-x");
       about?.style.removeProperty("--about-origin-x");
       if (about) about.dataset.aboutVisible = "true";
-      project?.style.setProperty("--project-scroll-scale", "1");
+      for (const item of projectSections) {
+        item.section.style.setProperty("--project-scroll-scale", "1");
+      }
       const phoneRect = phone.getBoundingClientRect();
       const visibleAtRest =
         phoneRect.width > 0 && phoneRect.bottom > 80 && phoneRect.top < window.innerHeight - 40;
@@ -143,7 +149,7 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     let targetAboutReveal = 0;
     let currentAboutReveal = 0;
     let directAboutProgress = 0;
-    let directProjectScaleProgress = 0;
+    const directProjectScaleProgresses = projectSections.map(() => 0);
     let laptopTravel = 0;
     let phoneTravel = 0;
     let laptopVisualRightAtRest = 0;
@@ -201,10 +207,12 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         "--about-text-scale",
         aboutLockedFull ? "1" : (0.5 + 0.5 * directAboutProgress).toFixed(4),
       );
-      project?.style.setProperty(
-        "--project-scroll-scale",
-        (0.8 + 0.2 * directProjectScaleProgress).toFixed(4),
-      );
+      for (let i = 0; i < projectSections.length; i++) {
+        projectSections[i].section.style.setProperty(
+          "--project-scroll-scale",
+          (0.8 + 0.2 * directProjectScaleProgresses[i]).toFixed(4),
+        );
+      }
     };
 
     const applyStyles = () => {
@@ -291,12 +299,15 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         directAboutProgress = targetAboutReveal;
       }
 
-      if (projectMedia) {
-        const mediaTop = getLayoutRectInViewport(projectMedia).top;
-        const projectScaleDistance = Math.max(1, viewportHeight / 3);
-        directProjectScaleProgress = clamp((viewportHeight - mediaTop) / projectScaleDistance);
-      } else {
-        directProjectScaleProgress = 1;
+      for (let i = 0; i < projectSections.length; i++) {
+        const media = projectSections[i].media;
+        if (media) {
+          const mediaTop = getLayoutRectInViewport(media).top;
+          const projectScaleDistance = Math.max(1, viewportHeight / 3);
+          directProjectScaleProgresses[i] = clamp((viewportHeight - mediaTop) / projectScaleDistance);
+        } else {
+          directProjectScaleProgresses[i] = 1;
+        }
       }
     };
 
