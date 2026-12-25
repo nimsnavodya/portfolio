@@ -142,7 +142,7 @@ export function HomeAboutSection() {
                   alt="Portrait of Nimsara Weerasinghe"
                   width={1440}
                   height={1913}
-                  quality={92}
+                  quality={95}
                   sizes="(max-width: 760px) 240px, 260px"
                   className="home-bio-portrait-img"
                 />

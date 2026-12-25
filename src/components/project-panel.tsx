@@ -199,7 +199,7 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
         id="project-panel"
         className={`project-panel-drawer${open ? " is-open" : ""}`}
         role="dialog"
-        aria-modal="true"
+        aria-modal={open ? "true" : undefined}
         aria-hidden={!open}
         aria-labelledby="project-panel-heading"
         tabIndex={-1}

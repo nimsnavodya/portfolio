@@ -43,10 +43,12 @@ export function SiteHeader() {
     let lastScrollY = window.scrollY;
     let pendingScrollDelta = 0;
     const initiallyAtTop = lastScrollY <= 2;
-    setControlsHidden(!initiallyAtTop);
-    setMenuAsLabel(!initiallyAtTop);
     let controlsAreHidden = !initiallyAtTop;
     let switchTimer: number | undefined;
+    const initRaf = window.requestAnimationFrame(() => {
+      setControlsHidden(!initiallyAtTop);
+      setMenuAsLabel(!initiallyAtTop);
+    });
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
@@ -100,6 +102,7 @@ export function SiteHeader() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
+      window.cancelAnimationFrame(initRaf);
       window.removeEventListener("scroll", handleScroll);
       if (switchTimer !== undefined) window.clearTimeout(switchTimer);
     };
