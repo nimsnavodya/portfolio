@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
   title: {
-    default: "Nimsara Weerasinghe — Computing & Information Systems",
+    default: "Nimsara Weerasinghe",
     template: "%s — Nimsara Weerasinghe",
   },
   description:
