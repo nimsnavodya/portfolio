@@ -455,7 +455,7 @@ export function InteractivePhone() {
           <div className="phone-screen-warp">
             <div className="phone-screen-static">
               <Image
-                src="/images/phone-profile-screen.png"
+                src="/images/phone-profile-screen.webp"
                 alt="Mobile profile screen for Nimsara Weerasinghe showing profile, About me, Education, and Focus"
                 width={856}
                 height={1896}
@@ -507,7 +507,7 @@ export function InteractivePhone() {
         </div>
 
         <Image
-          src="/images/phone-device-purple.png"
+          src="/images/phone-device-purple.webp"
           alt=""
           width={716}
           height={1384}

@@ -54,7 +54,7 @@ const appScreens = [
   {
     id: "home",
     caption: "Home",
-    src: "/images/auracare/home-clean.png",
+    src: "/images/auracare/home-clean.webp",
     width: 424,
     height: 925,
     alt: "AuraCare Home dashboard screen with quick actions, reminder status, and Emergency SOS button",
@@ -62,7 +62,7 @@ const appScreens = [
   {
     id: "doctors",
     caption: "Doctors",
-    src: "/images/auracare/doctors-clean.png",
+    src: "/images/auracare/doctors-clean.webp",
     width: 424,
     height: 925,
     alt: "AuraCare Doctors directory screen listing cardiologist, neurologist, pediatrician, and orthopedic doctors",
@@ -70,7 +70,7 @@ const appScreens = [
   {
     id: "reminders",
     caption: "Reminders",
-    src: "/images/auracare/reminders-clean.png",
+    src: "/images/auracare/reminders-clean.webp",
     width: 424,
     height: 925,
     alt: "AuraCare Reminders screen showing daily health schedule and Drink Water reminder",
@@ -78,7 +78,7 @@ const appScreens = [
   {
     id: "ask-aura",
     caption: "Ask Aura chat",
-    src: "/images/auracare/ask-aura-clean.png",
+    src: "/images/auracare/ask-aura-clean.webp",
     width: 424,
     height: 925,
     alt: "AuraCare Ask Aura assistant chat screen showing health guidance conversation",
@@ -86,7 +86,7 @@ const appScreens = [
   {
     id: "emergency-sos",
     caption: "Emergency SOS",
-    src: "/images/auracare/emergency-sos-clean.png",
+    src: "/images/auracare/emergency-sos-clean.webp",
     width: 424,
     height: 925,
     alt: "AuraCare Emergency SOS screen with SOS button and emergency contacts",
@@ -309,7 +309,7 @@ export function AuraCareDetailView() {
           <figure ref={mediaRef} className="project-case-media">
             <Image
               ref={heroImgRef}
-              src="/images/auracare-hero-transparent.png"
+              src="/images/auracare-hero-transparent.webp"
               alt="AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS"
               width={3344}
               height={1882}

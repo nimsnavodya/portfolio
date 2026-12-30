@@ -7,7 +7,7 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import { useProjectTransition } from "@/components/project-transition-context";
 
 const CAMPUSPOTHA_HREF = "/work/campuspotha";
-const CAMPUSPOTHA_IMAGE_SRC = "/images/campuspotha-hero.png";
+const CAMPUSPOTHA_IMAGE_SRC = "/images/campuspotha-hero.webp";
 const CAMPUSPOTHA_IMAGE_ALT =
   "CampusPotha hero showing the printed UGC Sri Lanka university admissions handbook digitized into the live Course Finder web interface";
 const CAMPUSPOTHA_IMAGE_WIDTH = 3344;

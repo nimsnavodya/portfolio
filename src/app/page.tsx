@@ -20,7 +20,7 @@ export default function HomePage() {
           <DeviceShowcaseMotion>
             <figure className="laptop-device" role="group" aria-label="Orange laptop showing Square-to-Wheel animation">
               <Image
-                src="/images/laptop-device-orange.png"
+                src="/images/laptop-device-orange.webp"
                 alt=""
                 width={1384}
                 height={904}

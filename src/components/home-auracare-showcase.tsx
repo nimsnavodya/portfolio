@@ -7,7 +7,7 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import { useProjectTransition } from "@/components/project-transition-context";
 
 const AURACARE_HREF = "/work/auracare";
-const AURACARE_IMAGE_SRC = "/images/auracare-hero-transparent.png";
+const AURACARE_IMAGE_SRC = "/images/auracare-hero-transparent.webp";
 const AURACARE_IMAGE_ALT =
   "AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS";
 const AURACARE_IMAGE_WIDTH = 3344;

@@ -514,7 +514,7 @@ export function SharevelDetailView() {
           <figure ref={mediaRef} className="project-case-media">
             <Image
               ref={heroImgRef}
-              src="/images/sharevel-hero.png"
+              src="/images/sharevel-hero.webp"
               alt="Sharevel 3D illustration showing three friends splitting and offsetting coins around a shared table"
               width={1672}
               height={941}

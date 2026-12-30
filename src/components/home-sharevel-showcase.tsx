@@ -7,7 +7,7 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import { useProjectTransition } from "@/components/project-transition-context";
 
 const SHAREVEL_HREF = "/work/sharevel";
-const SHAREVEL_IMAGE_SRC = "/images/sharevel-hero.png";
+const SHAREVEL_IMAGE_SRC = "/images/sharevel-hero.webp";
 const SHAREVEL_IMAGE_ALT =
   "Sharevel 3D illustration showing three friends splitting and offsetting coins around a shared table";
 const SHAREVEL_IMAGE_WIDTH = 1672;

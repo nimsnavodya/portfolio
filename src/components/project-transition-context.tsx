@@ -535,7 +535,7 @@ export function ProjectTransitionProvider({ children }: { children: React.ReactN
               }}
             >
               <Image
-                src="/images/laptop-device-orange.png"
+                src="/images/laptop-device-orange.webp"
                 alt=""
                 width={1384}
                 height={904}
@@ -579,7 +579,7 @@ export function ProjectTransitionProvider({ children }: { children: React.ReactN
                 <div className="phone-screen-warp">
                   <div className="phone-screen-static">
                     <Image
-                      src="/images/phone-profile-screen.png"
+                      src="/images/phone-profile-screen.webp"
                       alt=""
                       width={856}
                       height={1896}
@@ -593,7 +593,7 @@ export function ProjectTransitionProvider({ children }: { children: React.ReactN
                 </div>
               </div>
               <Image
-                src="/images/phone-device-purple.png"
+                src="/images/phone-device-purple.webp"
                 alt=""
                 width={716}
                 height={1384}

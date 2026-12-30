@@ -45,7 +45,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Capstone Flutter & Dart healthcare app featuring authentication, medical profiles, reminders, emergency support, and AI assistant chat.",
     panel: {
       subtitle: "Healthcare mobile application",
-      imageSrc: "/images/auracare-hero-transparent.png",
+      imageSrc: "/images/auracare-hero-transparent.webp",
       imageAlt:
         "AuraCare healthcare mobile application home dashboard displaying Hello, Nimsara!, reminder status, quick actions, and Emergency SOS",
       imageWidth: 3344,
@@ -60,7 +60,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Solo Flutter & Firebase app for group expenses, balances, payment confirmations, and multi-member debt offsets.",
     panel: {
       subtitle: "Group expense and shared-debt management app",
-      imageSrc: "/images/sharevel-hero.png",
+      imageSrc: "/images/sharevel-hero.webp",
       imageAlt:
         "Sharevel 3D illustration showing three friends splitting and offsetting coins around a shared table",
       imageWidth: 1672,
@@ -78,7 +78,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Zero-backend Sri Lanka State University course finder built with React, Vite, Tailwind CSS, and a Python (PyMuPDF) UGC handbook pipeline covering 258 active degree programmes, 25-district Z-score cut-offs, and 68 static SEO pages.",
     panel: {
       subtitle: "Sri Lanka state university course finder",
-      imageSrc: "/images/campuspotha-hero.png",
+      imageSrc: "/images/campuspotha-hero.webp",
       imageAlt:
         "CampusPotha hero showing the printed UGC Sri Lanka university admissions handbook digitized into the live Course Finder web interface",
       imageWidth: 3344,

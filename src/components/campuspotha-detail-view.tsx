@@ -340,7 +340,7 @@ export function CampusPothaDetailView() {
           <figure ref={mediaRef} className="project-case-media">
             <Image
               ref={heroImgRef}
-              src="/images/campuspotha-hero.png"
+              src="/images/campuspotha-hero.webp"
               alt="CampusPotha hero showing the printed UGC Sri Lanka university admissions handbook digitized into the live Course Finder web interface"
               width={3344}
               height={1882}
