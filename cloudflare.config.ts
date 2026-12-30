@@ -6,6 +6,7 @@ export default defineConfig({
     name: "nimsara-portfolio",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-30",
+    domains: ["nimsaraweerasinghe.me", "www.nimsaraweerasinghe.me"],
     observability: {
       enabled: true,
       traces: {
