@@ -3,12 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useProjectTransition } from "@/components/project-transition-context";
 import { FEATURED_PANEL_PROJECTS, type FeaturedPanelProject } from "@/data/projects";
 
-const FULL_BLEED_FOCAL_X = 0.4;
-const FULL_BLEED_FOCAL_Y = 0.1;
+type PreviewImgStyle = CSSProperties & {
+  "--preview-focal-x"?: string;
+  "--preview-focal-y"?: string;
+};
 
 type ProjectPanelProps = {
   open: boolean;
@@ -115,10 +117,12 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
     const boxRatio = width / height;
     const renderedWidth = boxRatio < imgRatio ? height * imgRatio : width;
     const renderedHeight = renderedWidth / imgRatio;
+    const focalX = project.fullBleedFocalX ?? 0.5;
+    const focalY = project.fullBleedFocalY ?? 0.5;
     const fromRect = project.fullBleedPreview
       ? {
-          left: rect.left + (width - renderedWidth) * FULL_BLEED_FOCAL_X,
-          top: rect.top + (height - renderedHeight) * FULL_BLEED_FOCAL_Y,
+          left: rect.left + (width - renderedWidth) * focalX,
+          top: rect.top + (height - renderedHeight) * focalY,
           width: renderedWidth,
           height: renderedHeight,
         }
@@ -139,6 +143,8 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
       imageAlt: project.imageAlt,
       imageWidth: project.imageWidth,
       imageHeight: project.imageHeight,
+      imageQuality: project.imageQuality,
+      isArtwork: project.id === "sharevel" || project.id === "campuspotha",
     });
 
     setActiveId(null);
@@ -169,17 +175,25 @@ export function ProjectPanel({ open, onClose, triggerRef }: ProjectPanelProps) {
                 alt={previewProject.imageAlt}
                 width={previewProject.imageWidth}
                 height={previewProject.imageHeight}
-                quality={85}
+                quality={previewProject.imageQuality ?? 85}
                 loading="eager"
                 sizes={
                   isFullBleed
                     ? "100vw"
                     : "(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
                 }
+                style={
+                  isFullBleed
+                    ? ({
+                        "--preview-focal-x": `${(previewProject.fullBleedFocalX ?? 0.5) * 100}%`,
+                        "--preview-focal-y": `${(previewProject.fullBleedFocalY ?? 0.5) * 100}%`,
+                      } as PreviewImgStyle)
+                    : undefined
+                }
                 className={`project-preview-img${
                   isFullBleed
                     ? " is-full-bleed"
-                    : previewProject.id === "sharevel"
+                    : previewProject.id === "sharevel" || previewProject.id === "campuspotha"
                       ? " is-artwork"
                       : ""
                 }`}

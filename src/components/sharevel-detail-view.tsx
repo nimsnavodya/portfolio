@@ -294,7 +294,8 @@ function clearInlineStyles(mediaEl: HTMLElement, revealEl: HTMLElement) {
 }
 
 export function SharevelDetailView() {
-  const { transition, markAnimating, finishTransition } = useProjectTransition();
+  const { transition, markAnimating, updateTransitionProgress, finishTransition } =
+    useProjectTransition();
   const mediaRef = useRef<HTMLElement | null>(null);
   const heroImgRef = useRef<HTMLImageElement | null>(null);
   const revealRef = useRef<HTMLDivElement | null>(null);
@@ -329,14 +330,14 @@ export function SharevelDetailView() {
   const closeLightbox = useCallback(() => {
     setLightboxState(null);
     window.requestAnimationFrame(() => {
-      lastLightboxTriggerRef.current?.focus();
+      lastLightboxTriggerRef.current?.focus({ preventScroll: true });
     });
   }, []);
 
   const closeAllScreens = useCallback(() => {
     setAllScreensOpen(false);
     window.requestAnimationFrame(() => {
-      lastAllScreensTriggerRef.current?.focus();
+      lastAllScreensTriggerRef.current?.focus({ preventScroll: true });
     });
   }, []);
 
@@ -361,9 +362,9 @@ export function SharevelDetailView() {
     document.body.style.overflow = "hidden";
 
     if (lightboxState) {
-      lightboxCloseRef.current?.focus();
+      lightboxCloseRef.current?.focus({ preventScroll: true });
     } else if (allScreensOpen) {
-      allScreensCloseRef.current?.focus();
+      allScreensCloseRef.current?.focus({ preventScroll: true });
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -392,7 +393,12 @@ export function SharevelDetailView() {
 
   // Step 1: Synchronously measure resting geometry and prime frame 0 before paint
   useLayoutEffect(() => {
-    if (!transition || transition.projectId !== "sharevel" || transition.phase !== "navigating") {
+    if (
+      !transition ||
+      transition.direction !== "forward" ||
+      transition.projectId !== "sharevel" ||
+      transition.phase !== "navigating"
+    ) {
       return;
     }
     if (activeRunRef.current?.id === transition.id) {
@@ -443,6 +449,7 @@ export function SharevelDetailView() {
       mediaEl.style.willChange = "transform";
       revealEl.style.willChange = "transform, opacity";
       applyRunProgress(mediaEl, revealEl, run, 0);
+      updateTransitionProgress(id, 0);
       markAnimating(id);
     };
 
@@ -454,11 +461,16 @@ export function SharevelDetailView() {
         .catch(() => undefined)
         .finally(primeAndHandoff);
     }
-  }, [finishTransition, markAnimating, transition]);
+  }, [finishTransition, markAnimating, transition, updateTransitionProgress]);
 
   // Step 2: Drive synchronized 900ms animation cleanly across Strict Mode remounts
   useEffect(() => {
-    if (!transition || transition.projectId !== "sharevel" || transition.phase !== "animating") {
+    if (
+      !transition ||
+      transition.direction !== "forward" ||
+      transition.projectId !== "sharevel" ||
+      transition.phase !== "animating"
+    ) {
       return;
     }
     const run = activeRunRef.current;
@@ -478,6 +490,7 @@ export function SharevelDetailView() {
       const linear = Math.min(1, elapsed / TRANSITION_DURATION_MS);
       const eased = easeTransition(linear);
       applyRunProgress(mediaEl, revealEl, run, eased);
+      updateTransitionProgress(run.id, eased);
 
       if (linear < 1) {
         rafId = window.requestAnimationFrame(tick);
@@ -492,7 +505,7 @@ export function SharevelDetailView() {
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [finishTransition, transition]);
+  }, [finishTransition, transition, updateTransitionProgress]);
 
   return (
     <article className="project-case-page">

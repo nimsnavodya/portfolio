@@ -44,13 +44,31 @@ export function SiteHeader() {
     let pendingScrollDelta = 0;
     const initiallyAtTop = lastScrollY <= 2;
     let controlsAreHidden = !initiallyAtTop;
+    let lastMenuLabel = !initiallyAtTop;
+    let lastActive: "home" | "about" | "contact" = "home";
     let switchTimer: number | undefined;
+    let scrollRafId = 0;
     const initRaf = window.requestAnimationFrame(() => {
       setControlsHidden(!initiallyAtTop);
       setMenuAsLabel(!initiallyAtTop);
     });
 
-    const handleScroll = () => {
+    const syncControlsHidden = (next: boolean) => {
+      if (next !== controlsAreHidden) {
+        controlsAreHidden = next;
+        setControlsHidden(next);
+      }
+    };
+
+    const syncMenuAsLabel = (next: boolean) => {
+      if (next !== lastMenuLabel) {
+        lastMenuLabel = next;
+        setMenuAsLabel(next);
+      }
+    };
+
+    const processScroll = () => {
+      scrollRafId = 0;
       const currentScrollY = window.scrollY;
       const scrollDifference = currentScrollY - lastScrollY;
       const isAtTop = currentScrollY <= 2;
@@ -59,9 +77,8 @@ export function SiteHeader() {
         pendingScrollDelta = 0;
         if (switchTimer !== undefined) window.clearTimeout(switchTimer);
         switchTimer = undefined;
-        controlsAreHidden = false;
-        setControlsHidden(false);
-        setMenuAsLabel(false);
+        syncControlsHidden(false);
+        syncMenuAsLabel(false);
       } else {
         pendingScrollDelta += scrollDifference;
         if (Math.abs(pendingScrollDelta) < SCROLL_DIRECTION_THRESHOLD) {
@@ -73,36 +90,46 @@ export function SiteHeader() {
         pendingScrollDelta = 0;
 
         if (scrollingDown) {
-          setControlsHidden(true);
+          const wasHidden = controlsAreHidden;
+          syncControlsHidden(true);
           setOpen(false);
-          if (!controlsAreHidden) {
-            controlsAreHidden = true;
-            switchTimer = window.setTimeout(() => setMenuAsLabel(true), 500);
+          if (!wasHidden) {
+            switchTimer = window.setTimeout(() => syncMenuAsLabel(true), 500);
           }
         } else {
           if (switchTimer !== undefined) window.clearTimeout(switchTimer);
           switchTimer = undefined;
-          controlsAreHidden = false;
-          setMenuAsLabel(currentScrollY > TOP_ICON_THRESHOLD);
-          setControlsHidden(false);
+          syncMenuAsLabel(currentScrollY > TOP_ICON_THRESHOLD);
+          syncControlsHidden(false);
         }
       }
 
       lastScrollY = currentScrollY;
       const contactEl = document.getElementById("contact");
       const aboutEl = document.getElementById("about");
-      if (contactEl && contactEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-        setActiveSection("contact");
-      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-        setActiveSection("about");
-      } else {
-        setActiveSection("home");
+      const thresholdY = window.innerHeight * 0.45;
+      const nextActive: "home" | "about" | "contact" =
+        contactEl && contactEl.getBoundingClientRect().top <= thresholdY
+          ? "contact"
+          : aboutEl && aboutEl.getBoundingClientRect().top <= thresholdY
+            ? "about"
+            : "home";
+      if (nextActive !== lastActive) {
+        lastActive = nextActive;
+        setActiveSection(nextActive);
+      }
+    };
+
+    const handleScroll = () => {
+      if (!scrollRafId) {
+        scrollRafId = window.requestAnimationFrame(processScroll);
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.cancelAnimationFrame(initRaf);
+      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
       window.removeEventListener("scroll", handleScroll);
       if (switchTimer !== undefined) window.clearTimeout(switchTimer);
     };

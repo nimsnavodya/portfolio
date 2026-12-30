@@ -7,7 +7,10 @@ export type ProjectPanelMeta = {
   imageAlt: string;
   imageWidth: number;
   imageHeight: number;
+  imageQuality?: 75 | 85 | 95;
   fullBleedPreview?: boolean;
+  fullBleedFocalX?: number;
+  fullBleedFocalY?: number;
 };
 
 export type PortfolioProject = {
@@ -27,7 +30,10 @@ export type FeaturedPanelProject = {
   imageAlt: string;
   imageWidth: number;
   imageHeight: number;
+  imageQuality?: 75 | 85 | 95;
   fullBleedPreview?: boolean;
+  fullBleedFocalX?: number;
+  fullBleedFocalY?: number;
 };
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
@@ -60,6 +66,27 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       imageWidth: 1672,
       imageHeight: 941,
       fullBleedPreview: true,
+      fullBleedFocalX: 0.4,
+      fullBleedFocalY: 0.1,
+    },
+  },
+  {
+    id: "campuspotha",
+    title: "CampusPotha",
+    href: "/work/campuspotha",
+    description:
+      "Zero-backend Sri Lanka State University course finder built with React, Vite, Tailwind CSS, and a Python (PyMuPDF) UGC handbook pipeline covering 258 active degree programmes, 25-district Z-score cut-offs, and 68 static SEO pages.",
+    panel: {
+      subtitle: "Sri Lanka state university course finder",
+      imageSrc: "/images/campuspotha-hero.png",
+      imageAlt:
+        "CampusPotha hero showing the printed UGC Sri Lanka university admissions handbook digitized into the live Course Finder web interface",
+      imageWidth: 3344,
+      imageHeight: 1882,
+      imageQuality: 95,
+      fullBleedPreview: true,
+      fullBleedFocalX: 0.5,
+      fullBleedFocalY: 0.5,
     },
   },
   {

@@ -15,7 +15,9 @@ const AURACARE_IMAGE_HEIGHT = 1882;
 
 export function HomeAuraCareShowcase() {
   const router = useRouter();
-  const { startTransition } = useProjectTransition();
+  const { transition, startTransition } = useProjectTransition();
+  const isReturningTarget =
+    transition?.direction === "backward" && transition.projectId === "auracare";
   const mediaRef = useRef<HTMLElement | null>(null);
   const heroImgRef = useRef<HTMLImageElement | null>(null);
 
@@ -61,7 +63,11 @@ export function HomeAuraCareShowcase() {
   };
 
   return (
-    <section className="home-project-showcase" aria-labelledby="home-auracare-title">
+    <section
+      className="home-project-showcase"
+      data-project-id="auracare"
+      aria-labelledby="home-auracare-title"
+    >
       <div className="home-project-inner">
         <div className="home-project-card">
           <Link
@@ -79,6 +85,8 @@ export function HomeAuraCareShowcase() {
                 width={AURACARE_IMAGE_WIDTH}
                 height={AURACARE_IMAGE_HEIGHT}
                 quality={85}
+                loading={isReturningTarget ? "eager" : undefined}
+                decoding={isReturningTarget ? "sync" : undefined}
                 sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
                 className="home-project-hero-img"
               />

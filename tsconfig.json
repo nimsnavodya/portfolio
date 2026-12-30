@@ -17,6 +17,6 @@
     "paths": { "@/*": ["./src/*"]
     }
   },
-  "include": ["next-env.d.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "**/*.ts", "**/*.tsx"],
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", ".cloudflare/types", "**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules"]
 }

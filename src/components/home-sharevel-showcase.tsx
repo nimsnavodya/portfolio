@@ -15,7 +15,9 @@ const SHAREVEL_IMAGE_HEIGHT = 941;
 
 export function HomeSharevelShowcase() {
   const router = useRouter();
-  const { startTransition } = useProjectTransition();
+  const { transition, startTransition } = useProjectTransition();
+  const isReturningTarget =
+    transition?.direction === "backward" && transition.projectId === "sharevel";
   const mediaRef = useRef<HTMLElement | null>(null);
   const heroImgRef = useRef<HTMLImageElement | null>(null);
 
@@ -34,7 +36,7 @@ export function HomeSharevelShowcase() {
       return;
     }
 
-    const targetEl = heroImgRef.current ?? mediaRef.current;
+    const targetEl = mediaRef.current ?? heroImgRef.current;
     const rect = targetEl?.getBoundingClientRect();
     if (!rect || rect.width <= 0 || rect.height <= 0) {
       return;
@@ -55,13 +57,18 @@ export function HomeSharevelShowcase() {
       imageAlt: SHAREVEL_IMAGE_ALT,
       imageWidth: SHAREVEL_IMAGE_WIDTH,
       imageHeight: SHAREVEL_IMAGE_HEIGHT,
+      isArtwork: true,
     });
 
     router.push(SHAREVEL_HREF, { scroll: false });
   };
 
   return (
-    <section className="home-project-showcase" aria-labelledby="home-sharevel-title">
+    <section
+      className="home-project-showcase"
+      data-project-id="sharevel"
+      aria-labelledby="home-sharevel-title"
+    >
       <div className="home-project-inner">
         <div className="home-project-card">
           <Link
@@ -71,7 +78,7 @@ export function HomeSharevelShowcase() {
             aria-label="Open Sharevel project"
             onClick={handleProjectClick}
           >
-            <figure ref={mediaRef} className="home-project-media">
+            <figure ref={mediaRef} className="home-project-media is-artwork">
               <Image
                 ref={heroImgRef}
                 src={SHAREVEL_IMAGE_SRC}
@@ -79,6 +86,8 @@ export function HomeSharevelShowcase() {
                 width={SHAREVEL_IMAGE_WIDTH}
                 height={SHAREVEL_IMAGE_HEIGHT}
                 quality={85}
+                loading={isReturningTarget ? "eager" : undefined}
+                decoding={isReturningTarget ? "sync" : undefined}
                 sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1550px) 76vw, calc(118vw - 650px)"
                 className="home-project-hero-img is-artwork"
               />

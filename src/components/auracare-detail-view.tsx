@@ -144,7 +144,8 @@ function clearInlineStyles(mediaEl: HTMLElement, revealEl: HTMLElement) {
 }
 
 export function AuraCareDetailView() {
-  const { transition, markAnimating, finishTransition } = useProjectTransition();
+  const { transition, markAnimating, updateTransitionProgress, finishTransition } =
+    useProjectTransition();
   const mediaRef = useRef<HTMLElement | null>(null);
   const heroImgRef = useRef<HTMLImageElement | null>(null);
   const revealRef = useRef<HTMLDivElement | null>(null);
@@ -158,7 +159,7 @@ export function AuraCareDetailView() {
   const closeLightbox = useCallback(() => {
     setActiveScreenIndex(null);
     window.requestAnimationFrame(() => {
-      lastTriggerRef.current?.focus();
+      lastTriggerRef.current?.focus({ preventScroll: true });
     });
   }, []);
 
@@ -166,7 +167,7 @@ export function AuraCareDetailView() {
     if (activeScreenIndex === null) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -187,7 +188,12 @@ export function AuraCareDetailView() {
 
   // Step 1: Synchronously measure final resting geometry and set frame 0 before paint.
   useLayoutEffect(() => {
-    if (!transition || transition.projectId !== "auracare" || transition.phase !== "navigating") {
+    if (
+      !transition ||
+      transition.direction !== "forward" ||
+      transition.projectId !== "auracare" ||
+      transition.phase !== "navigating"
+    ) {
       return;
     }
     if (activeRunRef.current?.id === transition.id) {
@@ -238,6 +244,7 @@ export function AuraCareDetailView() {
       mediaEl.style.willChange = "transform";
       revealEl.style.willChange = "transform, opacity";
       applyRunProgress(mediaEl, revealEl, run, 0);
+      updateTransitionProgress(id, 0);
       markAnimating(id);
     };
 
@@ -249,11 +256,16 @@ export function AuraCareDetailView() {
         .catch(() => undefined)
         .finally(primeAndHandoff);
     }
-  }, [finishTransition, markAnimating, transition]);
+  }, [finishTransition, markAnimating, transition, updateTransitionProgress]);
 
   // Step 2: Drive the synchronized 900ms animation cleanly across Strict Mode mount/remount.
   useEffect(() => {
-    if (!transition || transition.projectId !== "auracare" || transition.phase !== "animating") {
+    if (
+      !transition ||
+      transition.direction !== "forward" ||
+      transition.projectId !== "auracare" ||
+      transition.phase !== "animating"
+    ) {
       return;
     }
     const run = activeRunRef.current;
@@ -273,6 +285,7 @@ export function AuraCareDetailView() {
       const linear = Math.min(1, elapsed / TRANSITION_DURATION_MS);
       const eased = easeTransition(linear);
       applyRunProgress(mediaEl, revealEl, run, eased);
+      updateTransitionProgress(run.id, eased);
 
       if (linear < 1) {
         rafId = window.requestAnimationFrame(tick);
@@ -287,7 +300,7 @@ export function AuraCareDetailView() {
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [finishTransition, transition]);
+  }, [finishTransition, transition, updateTransitionProgress]);
 
   return (
     <article className="project-case-page">

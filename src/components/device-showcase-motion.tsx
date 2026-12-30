@@ -71,21 +71,16 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     const lastProjectCopy = lastProject?.section.querySelector<HTMLElement>(".home-project-copy") ?? null;
     if (!stage || !track || !laptop || !phone) return;
 
+    const popoutProjectTargets = projectSections.map((item) => item.media ?? item.section);
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const HEADER_CLEARANCE = 78;
     let aboutLockedFull = false;
 
     const getPopoutSectionEligibility = () => {
       const viewportHeight = Math.max(1, window.innerHeight);
-      const projectTargets = Array.from(
-        track.querySelectorAll<HTMLElement>(".home-project-media, .home-project-showcase"),
+      const hasProjectStarted = popoutProjectTargets.some(
+        (el) => getLayoutRectInViewport(el).top < viewportHeight,
       );
-      const hasProjectStarted = projectTargets.some((el) => {
-        if (el.classList.contains("home-project-showcase") && el.querySelector(".home-project-media")) {
-          return false;
-        }
-        return getLayoutRectInViewport(el).top < viewportHeight;
-      });
 
       const aboutTarget = aboutInner ?? about;
       const aboutBounds = aboutTarget ? getLayoutRectInViewport(aboutTarget) : null;
@@ -190,6 +185,52 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     let finalGap = 1;
     let lastPopoutEnabled: boolean | null = null;
     let lastPopoutMode: "desktop" | "mobile" | null = null;
+    let lastLaptopX = "";
+    let lastPhoneX = "";
+    let lastExiting: boolean | null = null;
+    let lastBioBackdropOpacity = "";
+    let lastContactBackdropOpacity = "";
+    let lastBioContentOpacity = "";
+    let lastContactContentOpacity = "";
+    let lastCopyOpacity = "";
+    let lastHeaderTone: "light" | "" | null = null;
+    let lastAboutScale = "";
+    let lastAboutOpacity = "";
+    let lastAboutVisible: string | null = null;
+    const lastProjectScales = projectSections.map(() => "");
+    let desiredLaptopPaused = false;
+    let appliedLaptopPaused: boolean | null = null;
+
+    type SquareToWheelApi = {
+      pause?: () => void;
+      resume?: () => void;
+    };
+
+    const syncLaptopAnimationPlayback = (shouldPause: boolean) => {
+      desiredLaptopPaused = shouldPause;
+      if (appliedLaptopPaused === shouldPause) return;
+      try {
+        const iframe = laptop.querySelector<HTMLIFrameElement>("iframe.s2w-screen-iframe");
+        const win = iframe?.contentWindow as
+          | (Window & { __squareToWheel?: SquareToWheelApi })
+          | null;
+        const api = win?.__squareToWheel;
+        if (!api) return;
+        if (shouldPause) {
+          api.pause?.();
+        } else {
+          api.resume?.();
+        }
+        appliedLaptopPaused = shouldPause;
+      } catch {
+        // Ignore transient iframe lifecycle errors
+      }
+    };
+
+    const handleLaptopIframeLoad = () => {
+      appliedLaptopPaused = null;
+      syncLaptopAnimationPlayback(desiredLaptopPaused);
+    };
 
     const syncPopoutWindow = (force = false) => {
       const viewportHeight = Math.max(1, window.innerHeight);
@@ -239,43 +280,73 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
       const easedExit = directExitProgress * directExitProgress * (3 - 2 * directExitProgress);
       const easedContact =
         directContactProgress * directContactProgress * (3 - 2 * directContactProgress);
-      laptop.style.setProperty(
-        "--scroll-x",
-        `${(-(laptopTravel * currentProgress + laptopExitExtra * easedExit)).toFixed(1)}px`,
-      );
-      phone.style.setProperty(
-        "--scroll-x",
-        `${(phoneTravel * currentProgress + phoneExitExtra * easedExit).toFixed(1)}px`,
-      );
-      const exiting = directExitProgress > 0.05;
-      laptop.style.pointerEvents = exiting ? "none" : "";
-      phone.style.pointerEvents = exiting ? "none" : "";
-      bioBackdrop?.style.setProperty("--bio-about-opacity", easedExit.toFixed(4));
-      contactBackdrop?.style.setProperty("--contact-bg-opacity", easedContact.toFixed(4));
-      const aboutContentOpacity = easedExit * (1 - clamp((easedContact - 0.25) / 0.55));
-      bioAboutInner?.style.setProperty("--bio-about-opacity", aboutContentOpacity.toFixed(4));
-      homeContactInner?.style.setProperty("--contact-content-opacity", easedContact.toFixed(4));
-      const copyOpacity = 1 - clamp((easedExit - 0.3) / 0.5);
-      lastProjectCopy?.style.setProperty("opacity", copyOpacity.toFixed(4));
-      if (easedExit >= 0.45 && easedContact < 0.45) {
-        document.documentElement.dataset.headerTone = "light";
-      } else {
-        delete document.documentElement.dataset.headerTone;
+      const nextLaptopX = `${(-(laptopTravel * currentProgress + laptopExitExtra * easedExit)).toFixed(1)}px`;
+      if (nextLaptopX !== lastLaptopX) {
+        lastLaptopX = nextLaptopX;
+        laptop.style.setProperty("--scroll-x", nextLaptopX);
       }
+      const nextPhoneX = `${(phoneTravel * currentProgress + phoneExitExtra * easedExit).toFixed(1)}px`;
+      if (nextPhoneX !== lastPhoneX) {
+        lastPhoneX = nextPhoneX;
+        phone.style.setProperty("--scroll-x", nextPhoneX);
+      }
+      const exiting = directExitProgress > 0.05;
+      if (exiting !== lastExiting) {
+        lastExiting = exiting;
+        laptop.style.pointerEvents = exiting ? "none" : "";
+        phone.style.pointerEvents = exiting ? "none" : "";
+      }
+      const bioBackdropStr = easedExit.toFixed(4);
+      if (bioBackdrop && bioBackdropStr !== lastBioBackdropOpacity) {
+        lastBioBackdropOpacity = bioBackdropStr;
+        bioBackdrop.style.setProperty("--bio-about-opacity", bioBackdropStr);
+      }
+      const contactBackdropStr = easedContact.toFixed(4);
+      if (contactBackdrop && contactBackdropStr !== lastContactBackdropOpacity) {
+        lastContactBackdropOpacity = contactBackdropStr;
+        contactBackdrop.style.setProperty("--contact-bg-opacity", contactBackdropStr);
+      }
+      const aboutContentOpacity = (
+        easedExit * (1 - clamp((easedContact - 0.25) / 0.55))
+      ).toFixed(4);
+      if (bioAboutInner && aboutContentOpacity !== lastBioContentOpacity) {
+        lastBioContentOpacity = aboutContentOpacity;
+        bioAboutInner.style.setProperty("--bio-about-opacity", aboutContentOpacity);
+      }
+      if (homeContactInner && contactBackdropStr !== lastContactContentOpacity) {
+        lastContactContentOpacity = contactBackdropStr;
+        homeContactInner.style.setProperty("--contact-content-opacity", contactBackdropStr);
+      }
+      const copyOpacityStr = (1 - clamp((easedExit - 0.3) / 0.5)).toFixed(4);
+      if (lastProjectCopy && copyOpacityStr !== lastCopyOpacity) {
+        lastCopyOpacity = copyOpacityStr;
+        lastProjectCopy.style.setProperty("opacity", copyOpacityStr);
+      }
+      const nextHeaderTone: "light" | "" = easedExit >= 0.45 && easedContact < 0.45 ? "light" : "";
+      if (nextHeaderTone !== lastHeaderTone) {
+        lastHeaderTone = nextHeaderTone;
+        if (nextHeaderTone === "light") {
+          document.documentElement.dataset.headerTone = "light";
+        } else {
+          delete document.documentElement.dataset.headerTone;
+        }
+      }
+      syncLaptopAnimationPlayback(directExitProgress >= 0.99);
     };
 
     const applyDirectScale = () => {
-      about?.style.setProperty(
-        "--about-text-scale",
-        aboutLockedFull ? "1" : (0.5 + 0.5 * directAboutProgress).toFixed(4),
-      );
-      for (let i = 0; i < projectSections.length; i++) {
-        projectSections[i].section.style.setProperty(
-          "--project-scroll-scale",
-          (0.8 + 0.2 * directProjectScaleProgresses[i]).toFixed(4),
-        );
+      const nextAboutScale = aboutLockedFull ? "1" : (0.5 + 0.5 * directAboutProgress).toFixed(4);
+      if (about && nextAboutScale !== lastAboutScale) {
+        lastAboutScale = nextAboutScale;
+        about.style.setProperty("--about-text-scale", nextAboutScale);
       }
-      applyDeviceTransforms();
+      for (let i = 0; i < projectSections.length; i++) {
+        const nextScale = (0.8 + 0.2 * directProjectScaleProgresses[i]).toFixed(4);
+        if (nextScale !== lastProjectScales[i]) {
+          lastProjectScales[i] = nextScale;
+          projectSections[i].section.style.setProperty("--project-scroll-scale", nextScale);
+        }
+      }
     };
 
     const applyStyles = () => {
@@ -293,23 +364,28 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
           aboutLockedFull = true;
         }
 
-        about?.style.setProperty(
-          "--about-text-opacity",
-          aboutLockedFull ? "1" : (0.5 + 0.5 * revealOpacity).toFixed(3),
-        );
-        if (about) {
-          about.dataset.aboutVisible = aboutLockedFull || revealOpacity > 0.02 ? "true" : "false";
+        const nextAboutOpacity = aboutLockedFull ? "1" : (0.5 + 0.5 * revealOpacity).toFixed(3);
+        if (about && nextAboutOpacity !== lastAboutOpacity) {
+          lastAboutOpacity = nextAboutOpacity;
+          about.style.setProperty("--about-text-opacity", nextAboutOpacity);
+        }
+        const nextAboutVisible = aboutLockedFull || revealOpacity > 0.02 ? "true" : "false";
+        if (about && nextAboutVisible !== lastAboutVisible) {
+          lastAboutVisible = nextAboutVisible;
+          about.dataset.aboutVisible = nextAboutVisible;
         }
       } else {
         if (!aboutLockedFull && directAboutProgress >= 0.999 && currentAboutReveal >= 0.995) {
           aboutLockedFull = true;
         }
 
-        about?.style.setProperty(
-          "--about-text-opacity",
-          aboutLockedFull ? "1" : (0.5 + 0.5 * currentAboutReveal).toFixed(3),
-        );
-        if (about) {
+        const nextAboutOpacity = aboutLockedFull ? "1" : (0.5 + 0.5 * currentAboutReveal).toFixed(3);
+        if (about && nextAboutOpacity !== lastAboutOpacity) {
+          lastAboutOpacity = nextAboutOpacity;
+          about.style.setProperty("--about-text-opacity", nextAboutOpacity);
+        }
+        if (about && lastAboutVisible !== "") {
+          lastAboutVisible = "";
           delete about.dataset.aboutVisible;
         }
       }
@@ -431,13 +507,20 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         return;
       }
       applyDirectScale();
+      applyDeviceTransforms();
       syncPopoutWindow();
       if (!frame) frame = window.requestAnimationFrame(render);
     };
 
     const measure = () => {
+      const prevLaptopTransform = laptop.style.transform;
+      const prevPhoneTransform = phone.style.transform;
+      laptop.style.transform = "";
+      phone.style.transform = "";
       laptop.style.setProperty("--scroll-x", "0px");
       phone.style.setProperty("--scroll-x", "0px");
+      lastLaptopX = "0px";
+      lastPhoneX = "0px";
 
       const laptopBounds = laptop.getBoundingClientRect();
       const phoneChassis = phone.querySelector<HTMLElement>(".phone-chassis");
@@ -454,6 +537,9 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         : laptopBounds.right;
 
       phoneVisualLeftAtRest = phoneBodyBounds.left;
+
+      if (prevLaptopTransform) laptop.style.transform = prevLaptopTransform;
+      if (prevPhoneTransform) phone.style.transform = prevPhoneTransform;
 
       const laptopFullRightAtSettled = Math.max(0, (laptopImgBounds?.right ?? laptopBounds.right) - laptopTravel);
       const phoneFullLeftAtSettled = Math.min(layoutWidth, phoneVisualLeftAtRest + phoneTravel);
@@ -568,7 +654,12 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
     if (bioAbout) observer.observe(bioAbout);
     if (homeContact) observer.observe(homeContact);
 
-    const resizeObserver = new ResizeObserver(() => measure());
+    const scheduleSafeMeasure = () => {
+      if (document.documentElement.dataset.reverseTransition === "true") return;
+      measure();
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleSafeMeasure);
     resizeObserver.observe(stage);
     if (aboutIntro) resizeObserver.observe(aboutIntro);
     if (aboutGrid) resizeObserver.observe(aboutGrid);
@@ -582,26 +673,56 @@ export function DeviceShowcaseMotion({ children }: { children: ReactNode }) {
         applyReducedMotionState();
       } else {
         initialized = false;
+        lastLaptopX = "";
+        lastPhoneX = "";
+        lastAboutScale = "";
+        lastAboutOpacity = "";
+        lastAboutVisible = null;
+        lastHeaderTone = null;
+        lastExiting = null;
+        lastBioBackdropOpacity = "";
+        lastContactBackdropOpacity = "";
+        lastBioContentOpacity = "";
+        lastContactContentOpacity = "";
+        lastCopyOpacity = "";
+        lastProjectScales.fill("");
         measure();
       }
     };
 
     const handlePopoutRequest = () => syncPopoutWindow(true);
 
+    const handleDeviceSnap = () => {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      computeTargets();
+      initialized = true;
+      currentProgress = targetProgress;
+      currentAboutReveal = targetAboutReveal;
+      applyStyles();
+    };
+
+    laptop.addEventListener("load", handleLaptopIframeLoad, true);
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", scheduleSafeMeasure);
     window.addEventListener("portfolio:phone-popout-request", handlePopoutRequest);
+    window.addEventListener("portfolio:device-snap", handleDeviceSnap);
     reducedMotionQuery.addEventListener("change", handleMotionPreferenceChange);
-    document.fonts?.ready.then(() => measure());
+    document.fonts?.ready.then(scheduleSafeMeasure);
     measure();
 
     return () => {
       observer.disconnect();
       resizeObserver.disconnect();
+      laptop.removeEventListener("load", handleLaptopIframeLoad, true);
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", scheduleSafeMeasure);
       window.removeEventListener("portfolio:phone-popout-request", handlePopoutRequest);
+      window.removeEventListener("portfolio:device-snap", handleDeviceSnap);
       reducedMotionQuery.removeEventListener("change", handleMotionPreferenceChange);
+      syncLaptopAnimationPlayback(false);
       laptop.style.pointerEvents = "";
       phone.style.pointerEvents = "";
       bioBackdrop?.style.removeProperty("--bio-about-opacity");

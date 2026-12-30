@@ -4,7 +4,9 @@ import { DeviceShowcaseMotion } from "@/components/device-showcase-motion";
 import { HeroScrollHint } from "@/components/hero-scroll-hint";
 import { HomeAboutSection } from "@/components/home-about-section";
 import { HomeAuraCareShowcase } from "@/components/home-auracare-showcase";
+import { HomeCampusPothaShowcase } from "@/components/home-campuspotha-showcase";
 import { HomeContactSection } from "@/components/home-contact-section";
+import { HomeReverseTransitionController } from "@/components/home-reverse-transition";
 import { HomeSharevelShowcase } from "@/components/home-sharevel-showcase";
 import { InteractivePhone } from "@/components/interactive-phone";
 import { LaptopSquareToWheel } from "@/components/laptop-square-to-wheel";
@@ -53,10 +55,13 @@ export default function HomePage() {
 
           <HomeSharevelShowcase />
 
+          <HomeCampusPothaShowcase />
+
           <HomeAboutSection />
 
           <HomeContactSection />
         </div>
+        <HomeReverseTransitionController />
       </div>
     </>
   );
